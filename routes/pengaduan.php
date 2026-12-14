@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\AkunController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KeberatanController;
+use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\InstansiController;
+use App\Http\Controllers\PengaduanController;
+use App\Http\Controllers\ReferensiController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->group(function () {
+    Route::controller(PengaduanController::class)->prefix('pengaduan')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/buat', 'create');
+        Route::post('/', 'store');
+        Route::get('/{id}', 'show')->whereNumber('id');
+        Route::post('/{id}/aksi', 'aksi')->whereNumber('id');
+    });
+    Route::get('/notifikasi', [ReferensiController::class, 'notifikasi']);
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/statistik', [DashboardController::class, 'statistik']);
+    Route::get('/lacak', [DashboardController::class, 'lacak']);
+    Route::get('/profil', [ProfilController::class, 'index']);
+    Route::patch('/profil', [ProfilController::class, 'update']);
+    Route::put('/profil/sandi', [ProfilController::class, 'sandi']);
+    Route::get('/keberatan', [KeberatanController::class, 'index']);
+    Route::post('/keberatan', [KeberatanController::class, 'store']);
+    Route::patch('/keberatan/{id}', [KeberatanController::class, 'tanggapi']);
+
+    Route::prefix('admin-provinsi')->group(function () {
+        Route::get('/akun', [AkunController::class, 'index']);
+        Route::post('/akun', [AkunController::class, 'store']);
+        Route::patch('/akun/{user}', [AkunController::class, 'toggle']);
+        Route::get('/opd', [InstansiController::class, 'index']);
+        Route::post('/opd', [InstansiController::class, 'store']);
+        Route::patch('/opd/{instansi}', [InstansiController::class, 'toggle']);
+        Route::get('/kategori', [ReferensiController::class, 'kategori']);
+        Route::post('/kategori', [ReferensiController::class, 'simpanKategori']);
+    });
+});

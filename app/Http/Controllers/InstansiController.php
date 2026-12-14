@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Instansi;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class InstansiController extends Controller
+{
+    public function index(Request $request)
+    {
+        $this->khususAdmin($request);
+
+        return Inertia::render('AdminProvinsi/Instansi', [
+            'instansi' => Instansi::orderBy('nama')->get()
+                ->map(fn ($i) => [...$i->only('nama', 'singkatan', 'email', 'telepon', 'status_aktif'), 'id' => $i->id_instansi]),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $this->khususAdmin($request);
+
+        Instansi::forceCreate($request->validate([
+            'nama' => 'required|string|max:150|unique:instansi,nama',
+            'singkatan' => 'nullable|string|max:30|unique:instansi,singkatan',
+            'email' => 'nullable|email|max:100',
+            'telepon' => 'nullable|string|max:20',
+        ]));
+
+        return back();
+    }
+
+    public function toggle(Request $request, Instansi $instansi)
+    {
+        $this->khususAdmin($request);
+        $instansi->forceFill(['status_aktif' => ! $instansi->status_aktif])->save();
+
+        return back();
+    }
+
+    private function khususAdmin(Request $request): void
+    {
+        abort_unless($request->user()->peran === 'Admin Provinsi', 403);
+    }
+}
