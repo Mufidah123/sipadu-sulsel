@@ -17,6 +17,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}', 'show')->whereNumber('id');
         Route::post('/{id}/aksi', 'aksi')->whereNumber('id');
     });
+    Route::controller(\App\Http\Controllers\InteraksiController::class)->group(function () {
+        Route::post('/pengaduan/{id}/tanggapan', 'tanggapan')->whereNumber('id');
+        Route::post('/pengaduan/{id}/lampiran', 'lampiran')->whereNumber('id');
+        Route::post('/pengaduan/{id}/umpan-balik', 'umpanBalik')->whereNumber('id');
+        Route::get('/lampiran/{id}', 'unduh')->whereNumber('id');
+    });
     Route::get('/notifikasi', [ReferensiController::class, 'notifikasi']);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

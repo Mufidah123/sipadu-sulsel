@@ -1,7 +1,12 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { Clock, FileText, MapPin, UserRound } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
+import FormCard from '../../Components/FormCard';
 import FormField from '../../Components/FormField';
+import Rating from '../../Components/Rating';
+import InfoTile from '../../Components/InfoTile';
+import Timeline from '../../Components/Timeline';
 import StatusBadge from '../../Components/StatusBadge';
 import AppLayout from '../../Layouts/AppLayout';
 
@@ -10,7 +15,18 @@ const LABEL = {
     proses: 'Mulai proses', laporkan: 'Laporkan selesai', konfirmasi: 'Konfirmasi selesai',
 };
 
-export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas }) {
+function Bagian({ judul, children }) {
+    return (
+        <div className="py-4">
+            <h3 className="mb-1 font-semibold text-primary">{judul}</h3>
+            <div className="text-neutral">{children}</div>
+        </div>
+    );
+}
+
+export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, tanggapan, umpanBalik }) {
+    const { user } = usePage().props.auth;
+    const url = `/pengaduan/${p.id}`;
     const form = useForm({ catatan: '', id_instansi: '', id_petugas: '' });
 
     const jalankan = (nama) => {
@@ -19,11 +35,73 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas })
     };
 
     return (
-        <AppLayout title={p.judul} subtitle={p.nomor_tiket}>
-            <Card title="Rincian" action={<StatusBadge status={p.status} />}>
-                <p className="whitespace-pre-line text-sm text-slate-700">{p.uraian}</p>
-                <p className="mt-3 text-sm text-slate-500">Kategori: {p.kategori}. OPD: {p.instansi ?? 'belum ditentukan'}. Lokasi: {p.alamat_lokasi ?? '-'}.</p>
+        <AppLayout
+            title="Detail Pengaduan"
+            subtitle="Informasi lengkap dan pembaruan dari instansi terkait."
+            action={user.peran === 'Masyarakat' && <Link href="/lacak" className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-primary shadow-sm">Lacak Pengaduan</Link>}
+        >
+            <div className="grid items-start gap-4 xl:grid-cols-3">
+            <div className="space-y-4 xl:col-span-2">
+            <Card>
+                <div className="flex items-center justify-between gap-3">
+                    <StatusBadge status={p.status} />
+                    <span className="text-xs text-neutral">{p.nomor_tiket}</span>
+                </div>
+                <h2 className="my-4 text-xl font-bold text-primary">{p.judul}</h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <InfoTile icon={FileText} label="Kategori" value={p.kategori} />
+                    <InfoTile icon={MapPin} label="Wilayah" value={p.wilayah} />
+                    <InfoTile icon={UserRound} label="Instansi tujuan" value={p.instansi ?? 'Belum ditentukan'} />
+                    <InfoTile icon={Clock} label="Tanggal dikirim" value={p.tanggal} />
+                </div>
+                <div className="mt-5 divide-y divide-slate-200 text-sm">
+                    <Bagian judul="Lokasi">{p.alamat_lokasi ?? '-'}</Bagian>
+                    <Bagian judul="Kronologi"><span className="whitespace-pre-line">{p.uraian}</span></Bagian>
+                    <Bagian judul="Lampiran">
+                        <span className="flex flex-wrap gap-3">
+                            {lampiran.map((l) => (
+                                <a key={l.id_lampiran} href={`/lampiran/${l.id_lampiran}`} className="grid h-28 w-36 place-content-center justify-items-center gap-2 rounded-xl bg-blue-50 p-2 text-center text-xs">
+                                    <FileText /> <span className="w-32 truncate">{l.nama_berkas}</span>
+                                </a>
+                            ))}
+                            {lampiran.length === 0 && 'Belum ada lampiran.'}
+                        </span>
+                    </Bagian>
+                </div>
             </Card>
+            <FormCard title="Unggah lampiran" url={`${url}/lampiran`} submit="Unggah" fields={[{ name: 'berkas', label: 'Berkas (maks. 2 MB)', type: 'file' }]} />
+            <Card title="Komentar">
+                <ul className="space-y-3 text-sm">
+                    {tanggapan.map((t) => (
+                        <li key={t.id_tanggapan} className="rounded-xl bg-canvas p-3">
+                            <p className="font-semibold">{t.nama} {t.jenis === 'Internal' && <span className="text-xs text-warning">(Internal)</span>}</p>
+                            <p>{t.isi}</p>
+                        </li>
+                    ))}
+                </ul>
+                {tanggapan.length === 0 && <p className="text-sm text-neutral">Belum ada komentar.</p>}
+            </Card>
+            <FormCard
+                title="Tulis komentar"
+                url={`${url}/tanggapan`}
+                submit="Kirim"
+                initial={{ jenis: 'Publik' }}
+                fields={[
+                    { name: 'isi', label: 'Komentar', type: 'textarea' },
+                    ...(user.peran === 'Masyarakat' ? [] : [{ name: 'jenis', label: 'Jenis', options: [['Publik', 'Publik'], ['Internal', 'Internal']] }]),
+                ]}
+            />
+            </div>
+            <div className="space-y-4">
+            <Card title="Riwayat Penanganan">
+                <Timeline items={riwayat} />
+            </Card>
+            {umpanBalik ? (
+                <Card title="Umpan balik">
+                    <Rating value={umpanBalik.nilai} />
+                    <p className="mt-2 text-sm">{umpanBalik.komentar}</p>
+                </Card>
+            ) : user.peran === 'Masyarakat' && p.status === 'Selesai' && <Rating.Form url={`${url}/umpan-balik`} />}
             {aksi.length > 0 && (
                 <Card title="Tindak lanjut">
                     <div className="space-y-3">
@@ -36,16 +114,8 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas })
                     </div>
                 </Card>
             )}
-            <Card title="Riwayat status">
-                <ol className="space-y-3 border-l-2 border-blue-100 pl-4 text-sm">
-                    {riwayat.map((r) => (
-                        <li key={r.id_riwayat}>
-                            <p className="font-semibold text-slate-800">{r.status_baru}</p>
-                            <p className="text-slate-500">{r.waktu.slice(0, 16)} {r.catatan}</p>
-                        </li>
-                    ))}
-                </ol>
-            </Card>
+            </div>
+            </div>
         </AppLayout>
     );
 }

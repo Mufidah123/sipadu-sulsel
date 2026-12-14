@@ -41,13 +41,19 @@ class PengaduanController extends Controller
     {
         abort_unless($request->user()->peran === 'Masyarakat', 403);
 
-        $p = $this->service->buat($request->user(), $request->validate([
+        $data = $request->validate([
             'judul' => 'required|string|max:200',
             'uraian' => 'required|string',
             'alamat_lokasi' => 'nullable|string|max:255',
             'id_kategori' => 'required|exists:kategori,id_kategori',
             'id_wilayah' => 'required|exists:wilayah,id_wilayah',
-        ]));
+            'berkas' => InteraksiController::ATURAN_BERKAS,
+        ]);
+        $p = $this->service->buat($request->user(), collect($data)->except('berkas')->all());
+
+        if ($request->hasFile('berkas')) {
+            InteraksiController::simpanBerkas($request->file('berkas'), $p->getKey());
+        }
 
         return redirect("/pengaduan/{$p->getKey()}");
     }
@@ -63,9 +69,17 @@ class PengaduanController extends Controller
                 ...$p->only('nomor_tiket', 'judul', 'uraian', 'alamat_lokasi', 'status'),
                 'kategori' => $p->kategori?->nama,
                 'instansi' => $p->instansi?->nama,
+                'wilayah' => DB::table('wilayah')->where('id_wilayah', $p->id_wilayah)->value('nama'),
+                'tanggal' => $p->tanggal_pengajuan->translatedFormat('d M Y'),
             ],
             'riwayat' => DB::table('riwayat_status')->where('id_pengaduan', $id)->orderBy('id_riwayat')->get(),
             'aksi' => $this->service->aksiTersedia($user, $p),
+            'lampiran' => DB::table('lampiran')->where('id_pengaduan', $id)->get(['id_lampiran', 'nama_berkas']),
+            'tanggapan' => DB::table('tanggapan')->join('pengguna', 'id_pengguna', '=', 'id_penulis')
+                ->where('id_pengaduan', $id)
+                ->when($user->peran === 'Masyarakat', fn ($q) => $q->where('jenis', 'Publik'))
+                ->orderBy('waktu')->get(['id_tanggapan', 'nama', 'isi', 'jenis', 'waktu']),
+            'umpanBalik' => DB::table('umpan_balik')->where('id_pengaduan', $id)->first(),
             'instansi' => Instansi::where('status_aktif', true)->get()->map(fn ($i) => [$i->getKey(), $i->nama]),
             'petugas' => User::where('peran', 'Petugas')->where('id_instansi', $p->id_instansi)->where('status_aktif', true)
                 ->get()->map(fn ($u) => [$u->getKey(), $u->nama]),

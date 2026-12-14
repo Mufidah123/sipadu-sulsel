@@ -16,7 +16,7 @@ export default function FormCard({ title, url, method = 'post', fields, initial 
             <form onSubmit={kirim} className="space-y-3">
                 {fields.map((f) => <FormField key={f.name} {...f} form={form} />)}
                 <Button disabled={form.processing}>{submit}</Button>
-                {form.recentlySuccessful && <span className="ml-3 text-sm text-teal-700">Tersimpan.</span>}
+                {form.recentlySuccessful && <span className="ml-3 text-sm text-accent">Tersimpan.</span>}
             </form>
         </Card>
     );

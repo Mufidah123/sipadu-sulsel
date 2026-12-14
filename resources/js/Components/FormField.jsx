@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
-const GAYA = 'w-full rounded-xl border-slate-300 text-sm focus:border-teal-600 focus:ring-teal-600';
+const GAYA = 'w-full rounded-xl border-slate-300 text-sm focus:border-accent focus:ring-accent';
 
 export default function FormField({ label, name, form, type = 'text', options, icon: Icon, placeholder }) {
     const [lihat, setLihat] = useState(false);
@@ -27,6 +27,8 @@ export default function FormField({ label, name, form, type = 'text', options, i
                         </select>
                     ) : type === 'textarea' ? (
                         <textarea rows={4} {...props} />
+                    ) : type === 'file' ? (
+                        <input type="file" name={name} accept=".jpg,.jpeg,.png,.pdf" onChange={(e) => form.setData(name, e.target.files[0])} className="w-full text-sm" />
                     ) : (
                         <input {...props} type={sandi && lihat ? 'text' : type} />
                     )}

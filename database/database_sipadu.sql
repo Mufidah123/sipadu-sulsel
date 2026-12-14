@@ -62,6 +62,7 @@ CREATE TABLE pengguna (
     id_pengguna INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
+    nik CHAR(16) UNIQUE CHECK (nik ~ '^[0-9]{16}$'),
     telepon VARCHAR(20),
     kata_sandi_hash TEXT NOT NULL,
     peran VARCHAR(30) NOT NULL
@@ -690,3 +691,11 @@ COMMIT;
 -- SELECT email,
 --        kata_sandi_hash = crypt('User123!', kata_sandi_hash) AS password_valid
 -- FROM pengguna;
+
+
+-- Token lupa kata sandi (dipakai Laravel)
+CREATE TABLE password_reset_tokens (
+    email VARCHAR(100) PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP
+);

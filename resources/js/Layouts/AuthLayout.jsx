@@ -11,11 +11,11 @@ const TAB = [['/login', 'Masuk'], ['/register', 'Daftar akun']];
 
 export default function AuthLayout({ title, subtitle, url, children }) {
     return (
-        <div className="grid min-h-screen bg-slate-50 lg:grid-cols-[45%_1fr]">
+        <div className="grid min-h-screen bg-canvas lg:grid-cols-[45%_1fr]">
             <Head title={title} />
-            <aside className="relative hidden flex-col overflow-hidden bg-[#183a63] p-16 text-white lg:flex">
+            <aside className="relative hidden flex-col overflow-hidden bg-primary p-16 text-white lg:flex">
                 <div className="absolute -right-24 -top-32 h-96 w-96 rounded-full bg-white/5" />
-                <div className="absolute -bottom-32 -left-36 h-96 w-96 rounded-full bg-teal-500/20" />
+                <div className="absolute -bottom-32 -left-36 h-96 w-96 rounded-full bg-accent/20" />
                 <Brand />
                 <div className="relative my-auto max-w-lg">
                     <h2 className="text-4xl font-bold">Layanan Pengaduan Masyarakat Sulawesi Selatan</h2>
@@ -23,7 +23,7 @@ export default function AuthLayout({ title, subtitle, url, children }) {
                     <ul className="mt-12 space-y-4">
                         {FITUR.map(([Icon, judul, isi]) => (
                             <li key={judul} className="flex items-center gap-4 rounded-xl bg-white/10 p-3">
-                                <span className="grid h-10 w-10 place-items-center rounded-full bg-teal-600"><Icon size={18} /></span>
+                                <span className="grid h-10 w-10 place-items-center rounded-full bg-accent"><Icon size={18} /></span>
                                 <span className="text-sm"><b className="block">{judul}</b><span className="text-xs text-blue-100">{isi}</span></span>
                             </li>
                         ))}
@@ -32,11 +32,11 @@ export default function AuthLayout({ title, subtitle, url, children }) {
             </aside>
             <main className="grid place-items-center p-4">
                 <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-lg sm:p-12">
-                    <h1 className="text-3xl font-bold text-[#183a63]">{title}</h1>
+                    <h1 className="text-3xl font-bold text-primary">{title}</h1>
                     <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
                     <nav className="my-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-center text-sm font-semibold">
                         {TAB.map(([href, label]) => (
-                            <Link key={href} href={href} className={`rounded-lg py-2.5 ${href === url ? 'bg-white text-[#183a63] shadow-sm' : 'text-slate-500'}`}>
+                            <Link key={href} href={href} className={`rounded-lg py-2.5 ${href === url ? 'bg-white text-primary shadow-sm' : 'text-slate-500'}`}>
                                 {label}
                             </Link>
                         ))}

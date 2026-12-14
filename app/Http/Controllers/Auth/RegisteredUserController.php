@@ -33,6 +33,7 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'nama' => 'required|string|max:100',
+            'nik' => 'required|digits:16|unique:pengguna,nik',
             'telepon' => 'nullable|string|max:20',
             'email' => 'required|string|lowercase|email|max:100|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
@@ -41,6 +42,7 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'nama' => $request->nama,
             'telepon' => $request->telepon,
+            'nik' => $request->nik,
             'peran' => 'Masyarakat',
             'email' => $request->email,
             'kata_sandi_hash' => Hash::make($request->password),

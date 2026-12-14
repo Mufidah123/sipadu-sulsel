@@ -1,6 +1,6 @@
 import Card from './Card';
 
-const WARNA = { biru: 'bg-blue-600', hijau: 'bg-teal-600', oranye: 'bg-amber-500', merah: 'bg-red-600' };
+const WARNA = { biru: 'bg-blue-600', hijau: 'bg-accent', oranye: 'bg-amber-500', merah: 'bg-red-600' };
 
 export default function StatCard({ label, value, icon: Icon, warna = 'biru' }) {
     return (

@@ -7,7 +7,7 @@ export default function Avatar({ nama = '', src, size = 'md' }) {
     return src ? (
         <img src={src} alt={nama} className={`${dasar} object-cover`} />
     ) : (
-        <span aria-hidden="true" className={`${dasar} grid place-items-center bg-teal-600 font-semibold text-white`}>
+        <span aria-hidden="true" className={`${dasar} grid place-items-center bg-accent font-semibold text-white`}>
             {inisial}
         </span>
     );

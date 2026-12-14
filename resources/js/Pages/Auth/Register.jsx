@@ -1,8 +1,9 @@
-import { Lock, Mail, Phone, UserRound } from 'lucide-react';
+import { IdCard, Lock, Mail, Phone, UserRound } from 'lucide-react';
 import AuthForm from '../../Components/AuthForm';
 
 const FIELDS = [
     { name: 'nama', label: 'Nama lengkap', icon: UserRound },
+    { name: 'nik', label: 'NIK (16 digit)', icon: IdCard },
     { name: 'email', label: 'Email', type: 'email', icon: Mail },
     { name: 'telepon', label: 'Nomor telepon', type: 'tel', icon: Phone },
     { name: 'password', label: 'Kata sandi', type: 'password', icon: Lock },
