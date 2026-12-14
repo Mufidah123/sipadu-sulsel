@@ -21,7 +21,7 @@
     .btn-accent { @apply text-white bg-accent hover:bg-teal-700 hover:shadow-accent/40; }
     .btn-danger { @apply text-white bg-danger hover:bg-red-700 hover:shadow-danger/30; }
     .btn-outline { @apply bg-transparent border border-secondary text-secondary hover:bg-secondary hover:text-white hover:shadow-secondary/30; }
-    .btn-soft { @apply bg-white shadow-sm text-primary hover:bg-secondary/20 hover:shadow-md; }
+    .btn-soft { @apply bg-white shadow-sm text-primary hover:bg-cyan-50 hover:shadow-md; }
     .btn-sm { @apply px-3 py-1.5 text-xs; }
 
     /* tombol bulat berisi ikon (lonceng, menu) */

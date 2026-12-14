@@ -50,10 +50,11 @@ function Fitur({ items }) {
 export default function Landing() {
     return (
         <div className="bg-canvas">
-            <Head title="Layanan Pengaduan" />
+            <Head title="SIPADU-SULSEL" />
             <header className="sticky top-0 flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-white text-primary">
                 <Brand />
                 <nav className="hidden gap-8 text-sm md:flex">
+                    <a href="/" className="transition hover:text-accent">Beranda</a>
                     <a href="#alur" className="transition hover:text-accent">Alur Pengaduan</a>
                     <a href="#bantuan" className="transition hover:text-accent">Bantuan</a>
                 </nav>
@@ -83,7 +84,7 @@ export default function Landing() {
                 </div>
             </section>
             <Section id="alur" title="Cara kerja layanan"><Fitur items={LANGKAH} /></Section>
-            <Section title="Apa yang bisa dilaporkan?" className="bg-white">
+            <Section id="kategori" title="Apa yang bisa dilaporkan?" className="bg-white">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                     {KATEGORI.map(([Icon, nama]) => (
                         <div key={nama} className="grid gap-3 p-6 text-sm font-semibold text-center justify-items-center rounded-2xl bg-canvas text-primary">
@@ -107,10 +108,44 @@ export default function Landing() {
                 <h2 className="text-2xl font-bold">Punya keluhan layanan publik?</h2>
                 <Link href="/register" className={`${CTA} btn-soft`}>Buat Pengaduan</Link>
             </div>
-            <footer className="px-6 py-10 space-y-4 text-white bg-primary">
-                <Brand />
-                <p className="text-sm text-blue-100">bantuan@sipadu.example · Makassar, Sulawesi Selatan · Senin–Jumat, jam kerja</p>
-                <p className="text-xs text-blue-200">© 2026 SIPADU SULSEL</p>
+            <footer className="px-6 py-12 text-white bg-primary">
+                <div className="grid max-w-6xl grid-cols-1 gap-8 pb-8 mx-auto border-b md:grid-cols-12 border-blue-400/20">
+                    <div className="space-y-3 md:col-span-7">
+                        <Brand />
+                        <p className="max-w-md text-sm leading-relaxed text-blue-100">
+                            Kanal Sistem Informasi Pengaduan Terpadu Provinsi Sulawesi Selatan untuk penyampaian aspirasi dan tindak lanjut layanan publik secara transparan dan responsif.
+                        </p>
+                        <p className="text-sm text-blue-100">
+                            bantuan@sipadu.example · Makassar, Sulawesi Selatan · Senin–Jumat, 08.00–16.00 WITA
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-6 text-sm md:col-span-5">
+                        <div className="space-y-2.5">
+                            <h4 className="font-semibold tracking-wide text-white">Navigasi</h4>
+                            <ul className="space-y-2 text-blue-100">
+                                <li><a href="#beranda" className="transition hover:text-white">Beranda</a></li>
+                                <li><a href="#alur" className="transition hover:text-white">Alur Pengaduan</a></li>
+                                <li><a href="#bantuan" className="transition hover:text-white">Bantuan</a></li>
+                                <li><a href="#kategori" className="transition hover:text-white">Kategori Layanan</a></li>
+                            </ul>
+                        </div>
+
+                        <div className="space-y-2.5">
+                            <h4 className="font-semibold tracking-wide text-white">Akses Sistem</h4>
+                            <ul className="space-y-2 text-blue-100">
+                                <li><a href="/login" className="transition hover:text-white">Masuk Akun</a></li>
+                                <li><a href="/register" className="transition hover:text-white">Daftar Masyarakat</a></li>
+                                <li><a href="/lacak" className="transition hover:text-white">Lacak Tiket Aduan</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex flex-col items-start justify-between max-w-6xl gap-2 pt-6 mx-auto text-xs text-blue-200 sm:flex-row sm:items-center">
+                    <p>© 2026 SIPADU SULSEL</p>
+                    <p>Dikembangkan oleh Kelompok 4 · Mata Kuliah Rekayasa Perangkat Lunak</p>
+                </div>
             </footer>
         </div>
     );
