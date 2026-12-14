@@ -20,7 +20,7 @@ const TANYA = [
     ['Bagaimana memantau laporan saya?', 'Buka menu Lacak Pengaduan dan masukkan nomor tiket.'],
     ['Bagaimana jika hasilnya belum sesuai?', 'Ajukan keberatan dari menu Ajukan Keberatan.'],
 ];
-const CTA = 'rounded-xl px-5 py-3 text-sm font-semibold';
+const CTA = 'btn px-5 py-3';
 
 function Section({ id, title, className = '', children }) {
     return (
@@ -54,12 +54,12 @@ export default function Landing() {
             <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-white text-primary">
                 <Brand />
                 <nav className="hidden gap-8 text-sm md:flex">
-                    <a href="#alur">Alur Pengaduan</a>
-                    <a href="#bantuan">Bantuan</a>
+                    <a href="#alur" className="transition hover:text-accent">Alur Pengaduan</a>
+                    <a href="#bantuan" className="transition hover:text-accent">Bantuan</a>
                 </nav>
                 <div className="flex gap-2">
-                    <Link href="/login" className={`${CTA} border`}>Masuk</Link>
-                    <Link href="/register" className={`${CTA} bg-accent text-white`}>Daftar</Link>
+                    <Link href="/login" className={`${CTA} btn-outline`}>Masuk</Link>
+                    <Link href="/register" className={`${CTA} btn-accent`}>Daftar</Link>
                 </div>
             </header>
             <section className="px-6 bg-blue-50 py-14">
@@ -68,8 +68,8 @@ export default function Landing() {
                         <h1 className="text-4xl font-bold leading-tight text-primary sm:text-5xl">Suara Anda,<br />Perubahan untuk<br /><span className="text-accent">Sulawesi Selatan.</span></h1>
                         <p className="my-6 text-neutral">Sampaikan laporan layanan publik secara aman, transparan, dan terpantau.</p>
                         <div className="flex gap-3">
-                            <Link href="/register" className={`${CTA} bg-accent text-white`}>Buat Pengaduan</Link>
-                            <a href="#alur" className={`${CTA} bg-white text-primary`}>Pelajari Alur</a>
+                            <Link href="/register" className={`${CTA} btn-accent`}>Buat Pengaduan</Link>
+                            <a href="#alur" className={`${CTA} btn-soft`}>Pelajari Alur</a>
                         </div>
                     </div>
                     <div className="p-6 bg-white shadow-lg rounded-2xl">
@@ -105,7 +105,7 @@ export default function Landing() {
             </Section>
             <div className="flex flex-wrap items-center justify-between gap-4 p-10 mx-6 my-10 text-white rounded-3xl bg-accent">
                 <h2 className="text-2xl font-bold">Punya keluhan layanan publik?</h2>
-                <Link href="/register" className={`${CTA} bg-white text-primary`}>Buat Pengaduan</Link>
+                <Link href="/register" className={`${CTA} btn-soft`}>Buat Pengaduan</Link>
             </div>
             <footer className="px-6 py-10 space-y-4 text-white bg-primary">
                 <Brand />

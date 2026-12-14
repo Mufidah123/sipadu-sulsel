@@ -2,7 +2,8 @@ import { Link, usePage } from '@inertiajs/react';
 import { HelpCircle, LogOut } from 'lucide-react';
 import Brand from './Brand';
 
-const BARIS = 'flex w-full items-center gap-3 rounded-l-full py-3 pl-4 text-sm font-medium';
+const BARIS = 'menu-baris rounded-l-full py-3 pl-4';
+const HOVER = 'hover:bg-white/15 hover:translate-x-1 active:bg-white/25';
 
 export default function Sidebar({ items, open, onClose }) {
     const { url } = usePage();
@@ -24,16 +25,16 @@ export default function Sidebar({ items, open, onClose }) {
                         <Link
                             key={href}
                             href={href}
-                            className={`${BARIS} ${href === aktif ? 'bg-white text-primary' : 'hover:bg-white/10'}`}
+                            className={`${BARIS} ${href === aktif ? 'bg-white text-primary shadow-md' : HOVER}`}
                         >
                             <Icon size={18} /> {label}
                         </Link>
                     ))}
                 </nav>
-                <a href="/#bantuan" className={`${BARIS} hover:bg-white/10`}>
+                <a href="/#bantuan" className={`${BARIS} ${HOVER}`}>
                     <HelpCircle size={18} /> Pusat Bantuan
                 </a>
-                <Link href="/logout" method="post" as="button" className={`${BARIS} hover:bg-white/10`}>
+                <Link href="/logout" method="post" as="button" className={`${BARIS} ${HOVER}`}>
                     <LogOut size={18} /> Keluar
                 </Link>
             </aside>

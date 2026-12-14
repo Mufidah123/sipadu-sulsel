@@ -8,8 +8,8 @@ export default function Rating({ value, onChange }) {
     return (
         <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" disabled={!onChange} onClick={() => onChange(n)} aria-label={`${n} bintang`}>
-                    <Star size={28} className={n <= value ? 'fill-warning text-warning' : 'text-slate-300'} />
+                <button key={n} type="button" disabled={!onChange} onClick={() => onChange(n)} aria-label={`${n} bintang`} className={`rounded transition duration-150 ${onChange ? 'cursor-pointer hover:scale-125 active:scale-90' : ''}`}>
+                    <Star size={28} className={n <= value ? 'fill-warning text-warning' : `text-slate-300 ${onChange ? 'hover:text-warning' : ''}`} />
                 </button>
             ))}
         </div>

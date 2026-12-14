@@ -1,10 +1,10 @@
-import { BarChart3, Bell, Building2, Home, Inbox, List, MapPin, MessageSquareWarning, Plus, Tags, UserRound, Users } from 'lucide-react';
+import { BarChart3, Bell, Building2, Home, Inbox, List, MapPin, MessageSquareWarning, Plus, Tags, Users } from 'lucide-react';
 
 const item = (label, href, icon) => ({ label, href, icon });
 const dashboard = item('Dashboard', '/dashboard', Home);
 const daftar = (label) => item(label, '/pengaduan', Inbox);
 const statistik = item('Statistik', '/statistik', BarChart3);
-const umum = [item('Notifikasi', '/notifikasi', Bell), item('Profil Saya', '/profil', UserRound)];
+const umum = [item('Notifikasi', '/notifikasi', Bell)];
 
 export const MENU = {
     'Admin Provinsi': [
@@ -17,9 +17,9 @@ export const MENU = {
         statistik,
         ...umum,
     ],
-    'Admin Instansi': [dashboard, daftar('Pengaduan Masuk'), ...umum],
-    Petugas: [dashboard, daftar('Tugas Saya'), ...umum],
-    Pimpinan: [dashboard, statistik, daftar('Daftar Pengaduan'), ...umum],
+    'Admin Instansi': [{ ...dashboard, label: 'Dashboard Instansi' }, daftar('Pengaduan Masuk'), ...umum],
+    Petugas: [{ ...dashboard, label: 'Dashboard Petugas' }, daftar('Tugas Saya'), ...umum],
+    Pimpinan: [{ ...dashboard, label: 'Dashboard Pengawasan' }, statistik, daftar('Daftar Pengaduan'), ...umum],
     Masyarakat: [
         { ...dashboard, label: 'Ringkasan' },
         item('Buat Pengaduan', '/pengaduan/buat', Plus),

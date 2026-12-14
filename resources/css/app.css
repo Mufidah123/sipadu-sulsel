@@ -1,3 +1,56 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Gaya tombol dipusatkan di sini supaya seluruh aplikasi konsisten.
+ * Semua tombol punya umpan balik: warna berubah saat kursor masuk, terangkat
+ * dengan bayangan, menekan saat diklik, cincin fokus untuk keyboard, dan
+ * tampilan pudar saat nonaktif.
+ */
+@layer components {
+    .btn {
+        @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold
+            transition duration-200 ease-out
+            hover:-translate-y-0.5 hover:shadow-lg
+            active:translate-y-0 active:scale-95 active:shadow-none
+            focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+            disabled:pointer-events-none disabled:opacity-50;
+    }
+    .btn-primary { @apply text-white bg-primary hover:bg-secondary hover:shadow-primary/30; }
+    .btn-accent { @apply text-white bg-accent hover:bg-teal-700 hover:shadow-accent/40; }
+    .btn-danger { @apply text-white bg-danger hover:bg-red-700 hover:shadow-danger/30; }
+    .btn-outline { @apply bg-transparent border border-secondary text-secondary hover:bg-secondary hover:text-white hover:shadow-secondary/30; }
+    .btn-soft { @apply bg-white shadow-sm text-primary hover:bg-secondary/20 hover:shadow-md; }
+    .btn-sm { @apply px-3 py-1.5 text-xs; }
+
+    /* tombol bulat berisi ikon (lonceng, menu) */
+    .btn-ikon {
+        @apply relative grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-white text-primary shadow-sm
+            transition duration-200 hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-md active:scale-95
+            focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent;
+    }
+
+    /* tab, filter, dan nomor halaman */
+    .chip {
+        @apply inline-grid min-h-9 min-w-9 cursor-pointer place-items-center rounded-full px-5 py-2 text-sm font-semibold shadow-sm
+            transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95
+            focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent;
+    }
+    .chip-on { @apply text-white bg-primary; }
+    .chip-off { @apply bg-white text-secondary hover:bg-blue-50; }
+
+    /* tombol berbentuk teks: Ubah, Hapus, Lihat detail */
+    .aksi-teks {
+        @apply font-semibold transition duration-150 rounded cursor-pointer underline-offset-4 hover:underline hover:brightness-75 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent;
+    }
+
+    /* baris menu sidebar dan dropdown */
+    .menu-baris {
+        @apply flex items-center w-full gap-3 text-sm font-medium transition duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent;
+    }
+}
+
+button:not(:disabled), select, input[type='file']::file-selector-button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:is(a, button):focus-visible { outline: 2px solid #159a91; outline-offset: 2px; }

@@ -37,6 +37,7 @@ class Pengaduan extends Model
             'tanggal' => $this->tanggal_pengajuan->translatedFormat('d M Y'),
             'instansi' => $this->instansi?->singkatan ?? '-',
             'kategori' => $this->kategori?->nama,
+            'alamat' => $this->alamat_lokasi ?: '-',
         ];
     }
 

@@ -8,7 +8,15 @@ export default function FormCard({ title, url, method = 'post', fields, initial 
 
     const kirim = (e) => {
         e.preventDefault();
-        form[method](url, { preserveScroll: true, onSuccess: () => method !== 'patch' && form.reset() });
+        const elemen = e.currentTarget;
+        form[method](url, {
+            preserveScroll: true,
+            onSuccess: () => {
+                if (method === 'patch') return;
+                form.reset();
+                elemen.reset(); // menghapus nama berkas yang masih tertinggal di kolom pilih file
+            },
+        });
     };
 
     return (

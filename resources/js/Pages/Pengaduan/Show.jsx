@@ -1,4 +1,4 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { CalendarClock, Clock, FileText, MapPin, UserRound } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
@@ -39,7 +39,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
         <AppLayout
             title="Detail Pengaduan"
             subtitle="Informasi lengkap dan pembaruan dari instansi terkait."
-            action={user.peran === 'Masyarakat' && <Link href="/lacak" className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-primary shadow-sm">Lacak Pengaduan</Link>}
+            action={user.peran === 'Masyarakat' && <Button href="/lacak" variant="soft">Lacak Pengaduan</Button>}
         >
             <div className="grid items-start gap-4 xl:grid-cols-3">
             <div className="space-y-4 xl:col-span-2">
@@ -62,7 +62,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     <Bagian judul="Lampiran">
                         <span className="flex flex-wrap gap-3">
                             {lampiran.map((l) => (
-                                <a key={l.id_lampiran} href={`/lampiran/${l.id_lampiran}`} className="grid h-28 w-36 place-content-center justify-items-center gap-2 rounded-xl bg-blue-50 p-2 text-center text-xs">
+                                <a key={l.id_lampiran} href={`/lampiran/${l.id_lampiran}`} className="grid h-28 w-36 place-content-center justify-items-center gap-2 rounded-xl bg-blue-50 p-2 text-center text-xs transition duration-200 hover:-translate-y-0.5 hover:bg-blue-100 hover:shadow-md">
                                     <FileText /> <span className="w-32 truncate">{l.nama_berkas}</span>
                                 </a>
                             ))}

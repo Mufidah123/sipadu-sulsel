@@ -36,7 +36,7 @@ export default function AuthLayout({ title, subtitle, url, children }) {
                     <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
                     <nav className="my-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-center text-sm font-semibold">
                         {TAB.map(([href, label]) => (
-                            <Link key={href} href={href} className={`rounded-lg py-2.5 ${href === url ? 'bg-white text-primary shadow-sm' : 'text-slate-500'}`}>
+                            <Link key={href} href={href} className={`rounded-lg py-2.5 transition duration-200 active:scale-95 ${href === url ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:bg-white/60 hover:text-primary'}`}>
                                 {label}
                             </Link>
                         ))}

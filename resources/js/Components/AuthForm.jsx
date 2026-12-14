@@ -18,8 +18,8 @@ export default function AuthForm({ title, subtitle, url, fields, submit, initial
             {status && <p className="mb-4 text-sm text-success">{status}</p>}
             <form onSubmit={kirim} className="space-y-5">
                 {fields.map((f) => <FormField key={f.name} {...f} form={form} />)}
-                {link && <Link href={link[0]} className="block text-right text-xs font-semibold text-accent">{link[1]}</Link>}
-                <Button className="w-full !bg-accent py-3 hover:!bg-accent" disabled={form.processing}>{submit}</Button>
+                {link && <Link href={link[0]} className="aksi-teks block text-right text-xs text-accent">{link[1]}</Link>}
+                <Button variant="accent" className="w-full py-3" disabled={form.processing}>{submit}</Button>
             </form>
         </AuthLayout>
     );

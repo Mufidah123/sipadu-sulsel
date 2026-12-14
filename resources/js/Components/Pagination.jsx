@@ -7,7 +7,7 @@ export default function Pagination({ data }) {
             <span className="flex flex-wrap gap-2">
                 {data.links.map((l, i) => {
                     const teks = i === 0 ? '‹' : i === data.links.length - 1 ? '›' : l.label;
-                    const gaya = `grid h-9 min-w-9 place-items-center rounded-lg border px-2 font-semibold ${l.active ? 'bg-primary text-white' : 'text-primary'}`;
+                    const gaya = `chip !px-2 !shadow-none border ${l.active ? 'chip-on' : 'chip-off'}`;
 
                     return l.url ? (
                         <Link key={i} href={l.url} preserveScroll className={gaya}>{teks}</Link>

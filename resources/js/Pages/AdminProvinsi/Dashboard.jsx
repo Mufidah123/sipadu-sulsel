@@ -49,7 +49,7 @@ export default function Dashboard({ ringkasan, statistik, terbaru, tren, terlamb
                     Periode
                     <input type="date" aria-label="Dari tanggal" value={filter.dari ?? ''} onChange={(e) => saring({ dari: e.target.value })} className={gaya} />
                     <input type="date" aria-label="Sampai tanggal" value={filter.sampai ?? ''} onChange={(e) => saring({ sampai: e.target.value })} className={gaya} />
-                    {periode && <button type="button" className="font-semibold text-accent" onClick={() => saring({ dari: '', sampai: '' })}>Reset</button>}
+                    {periode && <button type="button" className="aksi-teks text-accent" onClick={() => saring({ dari: '', sampai: '' })}>Reset</button>}
                 </div>
             )}
         >

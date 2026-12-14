@@ -1,28 +1,23 @@
-import { Link } from '@inertiajs/react';
-import { FileText } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
 import DataTable from './DataTable';
 import StatusBadge from './StatusBadge';
 
 const KOLOM = [
-    {
-        key: 'judul',
-        label: 'Nomor & Judul',
-        render: (r) => (
-            <span className="flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-50 text-secondary"><FileText size={18} /></span>
-                <span>
-                    <span className="block font-semibold text-primary">{r.judul}</span>
-                    <span className="block text-xs text-neutral">{r.nomor_tiket}</span>
-                </span>
-            </span>
-        ),
-    },
+    { key: 'nomor_tiket', label: 'Tiket', render: (r) => <span className="font-medium text-primary">{r.nomor_tiket}</span> },
+    { key: 'judul', label: 'Judul', render: (r) => <span className="font-medium text-primary">{r.judul}</span> },
+    { key: 'kategori', label: 'Kategori' },
+    { key: 'alamat', label: 'Lokasi' },
     { key: 'tanggal', label: 'Tanggal' },
-    { key: 'instansi', label: 'Instansi' },
-    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.terlambat ? 'Terlambat' : r.status} /> },
-    { key: 'aksi', label: 'Aksi', render: (r) => <Link className="whitespace-nowrap font-semibold text-accent" href={`/pengaduan/${r.id}`}>Detail →</Link> },
+    { key: 'status', label: 'Status', render: (r) => <StatusBadge garis status={r.terlambat ? 'Terlambat' : r.status} /> },
+    { key: 'aksi', label: 'Aksi', render: (r) => <Link className="aksi-teks whitespace-nowrap text-primary" href={`/pengaduan/${r.id}`}>Lihat detail</Link> },
 ];
 
+const INSTANSI = { key: 'instansi', label: 'Instansi' };
+
 export default function PengaduanTable({ rows }) {
-    return <DataTable columns={KOLOM} rows={rows} />;
+    const { peran } = usePage().props.auth.user;
+    // Admin OPD dan Petugas hanya melihat instansinya sendiri, jadi kolom ini tidak perlu
+    const kolom = ['Admin Provinsi', 'Pimpinan'].includes(peran) ? [...KOLOM.slice(0, 4), INSTANSI, ...KOLOM.slice(4)] : KOLOM;
+
+    return <DataTable polos columns={kolom} rows={rows} />;
 }

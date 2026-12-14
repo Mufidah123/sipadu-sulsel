@@ -19,7 +19,7 @@ class DashboardService
     }
 
     /** Data tambahan untuk dashboard Admin Provinsi. */
-    public function provinsi($q, $disaring, ?int $opd): array
+    public function staf($q, $disaring, ?string $kolom, ?int $nilai): array
     {
         $proses = "'".implode("','", self::PROSES)."'";
         $hitung = "COUNT(*) AS total,
@@ -45,8 +45,8 @@ class DashboardService
             ];
         });
 
-        // panel kinerja bisa disaring per OPD
-        $kinerja = (clone $disaring)->when($opd, fn ($query) => $query->where('pengaduan.id_instansi', $opd));
+        // panel kinerja bisa disaring per OPD atau kategori
+        $kinerja = (clone $disaring)->when($kolom && $nilai, fn ($query) => $query->where("pengaduan.$kolom", $nilai));
         $ids = (clone $kinerja)->select('id_pengaduan');
 
         $hari = DB::query()->fromSub(
@@ -69,9 +69,28 @@ class DashboardService
                 'persen' => $total ? round((clone $kinerja)->where('status', 'Selesai')->count() / $total * 100) : 0,
                 'hari' => $hari === null ? null : round($hari, 1),
                 'terlambat' => (clone $kinerja)->terlambat()->count(),
+                'kepuasan' => round((float) DB::table('umpan_balik')->whereIn('id_pengaduan', $ids)->avg('nilai'), 1) ?: null,
                 'sesuaiTenggat' => $jumlah ? round($tepat / $jumlah * 100) : null,
             ],
         ];
+    }
+
+    /** Rekap tiap instansi untuk dashboard Pimpinan. */
+    public function perInstansi($q)
+    {
+        $final = "'".implode("','", \App\Models\Pengaduan::TIDAK_DIHITUNG)."'";
+
+        // waktu tanggapan pertama tiap pengaduan, untuk rata-rata waktu tindak lanjut
+        $pertama = DB::table('riwayat_status')->whereNotNull('status_lama')
+            ->selectRaw('id_pengaduan AS id_p, MIN(waktu) AS waktu_r')->groupBy('id_pengaduan');
+
+        return (clone $q)->join('instansi', 'instansi.id_instansi', '=', 'pengaduan.id_instansi')
+            ->leftJoinSub($pertama, 'pertama', 'pertama.id_p', '=', 'pengaduan.id_pengaduan')
+            ->selectRaw("instansi.id_instansi AS id, instansi.nama, COUNT(*) AS total,
+                ROUND(AVG(EXTRACT(EPOCH FROM (pertama.waktu_r - pengaduan.tanggal_pengajuan)) / 86400)::numeric, 1) AS hari,
+                ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'Selesai') / COUNT(*)) AS persen,
+                COUNT(*) FILTER (WHERE tenggat < CURRENT_DATE AND status NOT IN ($final)) AS terlambat")
+            ->groupBy('instansi.id_instansi', 'instansi.nama')->orderByDesc('total')->get();
     }
 
     public function statistik($q): array

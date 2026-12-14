@@ -7,7 +7,7 @@ export default function StatusTabs({ tab, aktif = 'Semua' }) {
                 <Link
                     key={nama}
                     href={nama === 'Semua' ? '/pengaduan' : `/pengaduan?kelompok=${nama}`}
-                    className={`rounded-full px-6 py-2.5 text-sm font-semibold shadow-sm ${nama === aktif ? 'bg-primary text-white' : 'bg-white text-secondary'}`}
+                    className={`chip px-6 ${nama === aktif ? 'chip-on' : 'chip-off'}`}
                 >
                     {nama} <span className="ml-1">{jumlah}</span>
                 </Link>

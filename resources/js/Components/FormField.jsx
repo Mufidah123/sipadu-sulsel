@@ -1,11 +1,18 @@
 import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const GAYA = 'w-full rounded-xl border-slate-300 text-sm focus:border-accent focus:ring-accent';
 
 export default function FormField({ label, name, form, type = 'text', options, icon: Icon, placeholder, angka }) {
     const [lihat, setLihat] = useState(false);
     const sandi = type === 'password';
+    const berkas = useRef(null);
+
+    // kosongkan pilihan berkas setelah form di-reset atau selesai dikirim
+    const kosong = !form.data[name];
+    useEffect(() => {
+        if (kosong && berkas.current) berkas.current.value = '';
+    }, [kosong, form.recentlySuccessful]);
     const props = {
         name,
         placeholder,
@@ -31,12 +38,12 @@ export default function FormField({ label, name, form, type = 'text', options, i
                     ) : type === 'textarea' ? (
                         <textarea rows={4} {...props} />
                     ) : type === 'file' ? (
-                        <input type="file" name={name} accept=".jpg,.jpeg,.png,.pdf" onChange={(e) => form.setData(name, e.target.files[0])} className="w-full text-sm" />
+                        <input ref={berkas} type="file" name={name} accept=".jpg,.jpeg,.png,.pdf" onChange={(e) => form.setData(name, e.target.files[0])} className="w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-canvas p-2 text-sm transition hover:border-accent hover:bg-teal-50 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white file:transition hover:file:bg-secondary" />
                     ) : (
                         <input {...props} type={sandi && lihat ? 'text' : type} />
                     )}
                     {sandi && (
-                        <button type="button" onClick={() => setLihat(!lihat)} className="absolute right-3 top-2.5 text-slate-500" aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
+                        <button type="button" onClick={() => setLihat(!lihat)} className="absolute right-3 top-2.5 rounded text-slate-500 transition hover:text-primary active:scale-90" aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
                             {lihat ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
                     )}

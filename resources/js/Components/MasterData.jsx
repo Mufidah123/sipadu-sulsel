@@ -39,8 +39,8 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
         label: 'Aksi',
         render: (row) => (
             <span className="flex gap-3 font-semibold">
-                <button type="button" className="text-secondary" onClick={() => edit(row)}>Ubah</button>
-                <button type="button" className="text-danger" onClick={() => hapus(row)}>Hapus</button>
+                <button type="button" className="aksi-teks text-secondary" onClick={() => edit(row)}>Ubah</button>
+                <button type="button" className="aksi-teks text-danger" onClick={() => hapus(row)}>Hapus</button>
             </span>
         ),
     };
@@ -53,7 +53,7 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
             <button
                 type="button"
                 title="Klik untuk mengubah status"
-                className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${row.status_aktif ? 'border-accent text-accent' : 'border-neutral text-neutral'}`}
+                className={`cursor-pointer rounded-full border px-3 py-0.5 text-xs font-semibold transition duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${row.status_aktif ? 'border-accent text-accent hover:bg-teal-50' : 'border-neutral text-neutral hover:bg-slate-100'}`}
                 onClick={() => router.patch(`${url}/${row.id}`, {}, { preserveScroll: true })}
             >
                 {row.status_aktif ? 'Aktif' : 'Nonaktif'}
@@ -73,7 +73,7 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
                         {fields.map((f) => <FormField key={f.name} {...f} form={form} />)}
                         <div className="flex gap-2">
                             <Button disabled={form.processing}>Simpan</Button>
-                            <button type="button" className="rounded-lg border border-secondary px-4 text-sm font-semibold text-secondary" onClick={selesai}>Batal</button>
+                            <Button type="button" variant="outline" onClick={selesai}>Batal</Button>
                         </div>
                     </form>
                 </Card>

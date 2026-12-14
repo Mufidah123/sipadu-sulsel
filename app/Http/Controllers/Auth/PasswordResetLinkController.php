@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,15 +34,31 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ]);
 
-        // We will send the password reset link to this user. Once we have attempted
-        // to send the link, we will examine the response then see the message we
-        // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        $tautan = null;
+
+        try {
+            $status = Password::sendResetLink($request->only('email'), function ($pengguna, $token) use (&$tautan) {
+                $tautan = route('password.reset', ['token' => $token, 'email' => $pengguna->getEmailForPasswordReset()]);
+                $pengguna->sendPasswordResetNotification($token);
+            });
+        } catch (Throwable $e) {
+            // SMTP belum diatur atau server email tidak bisa dihubungi
+            report($e);
+
+            throw ValidationException::withMessages([
+                'email' => 'Email belum bisa dikirim karena layanan email belum diatur. Hubungi admin atau coba lagi nanti.',
+            ]);
+        }
 
         if ($status == Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+            $pesan = __($status);
+
+            // di komputer lokal tanpa SMTP (MAIL_MAILER=log) tautan ditampilkan agar fitur tetap bisa dicoba
+            if ($tautan && app()->environment('local') && config('mail.default') === 'log') {
+                $pesan .= " [Mode lokal, SMTP belum diatur] Tautan: {$tautan}";
+            }
+
+            return back()->with('status', $pesan);
         }
 
         throw ValidationException::withMessages([

@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/statistik', [DashboardController::class, 'statistik']);
+    Route::get('/statistik/unduh', [DashboardController::class, 'unduh']);
     Route::get('/lacak', [DashboardController::class, 'lacak']);
     Route::get('/profil', [ProfilController::class, 'index']);
     Route::patch('/profil', [ProfilController::class, 'update']);

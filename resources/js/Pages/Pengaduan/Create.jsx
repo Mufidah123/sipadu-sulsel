@@ -17,7 +17,7 @@ export default function Create({ kategori, wilayah }) {
 
     const kirim = (e) => {
         e.preventDefault();
-        form.post('/pengaduan');
+        form.post('/pengaduan', { onSuccess: () => form.reset() });
     };
 
     return (
