@@ -2,7 +2,7 @@ import Avatar from '../Components/Avatar';
 import FormCard from '../Components/FormCard';
 import AppLayout from '../Layouts/AppLayout';
 
-const DATA = [{ name: 'nama', label: 'Nama' }, { name: 'telepon', label: 'Telepon' }];
+const DATA = [{ name: 'nama', label: 'Nama' }, { name: 'telepon', label: 'Telepon', angka: 15 }];
 const SANDI = [
     { name: 'sandi_lama', label: 'Kata sandi lama', type: 'password' },
     { name: 'password', label: 'Kata sandi baru', type: 'password' },

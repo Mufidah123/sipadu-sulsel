@@ -4,7 +4,7 @@ const FIELDS = [
     { name: 'nama', label: 'Nama OPD' },
     { name: 'singkatan', label: 'Singkatan' },
     { name: 'email', label: 'Email', type: 'email' },
-    { name: 'telepon', label: 'Telepon' },
+    { name: 'telepon', label: 'Telepon', angka: 15 },
 ];
 const KOLOM = [
     { key: 'singkatan', label: 'Kode' },

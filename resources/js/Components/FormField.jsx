@@ -3,15 +3,18 @@ import { useState } from 'react';
 
 const GAYA = 'w-full rounded-xl border-slate-300 text-sm focus:border-accent focus:ring-accent';
 
-export default function FormField({ label, name, form, type = 'text', options, icon: Icon, placeholder }) {
+export default function FormField({ label, name, form, type = 'text', options, icon: Icon, placeholder, angka }) {
     const [lihat, setLihat] = useState(false);
     const sandi = type === 'password';
     const props = {
         name,
         placeholder,
         value: form.data[name],
-        onChange: (e) => form.setData(name, e.target.value),
-        className: `${GAYA} ${Icon ? 'pl-10' : ''} ${sandi ? 'pr-10' : ''}`,
+        // kolom angka: karakter selain digit langsung dibuang, sepanjang maksimal `angka`
+        onChange: (e) => form.setData(name, angka ? e.target.value.replace(/\D/g, '').slice(0, angka) : e.target.value),
+        inputMode: angka ? 'numeric' : undefined,
+        'aria-invalid': Boolean(form.errors[name]),
+        className: `${GAYA} ${form.errors[name] ? '!border-danger' : ''} ${Icon ? 'pl-10' : ''} ${sandi ? 'pr-10' : ''}`,
     };
 
     return (
@@ -39,7 +42,7 @@ export default function FormField({ label, name, form, type = 'text', options, i
                     )}
                 </span>
             </label>
-            {form.errors[name] && <p className="mt-1 text-xs text-red-600">{form.errors[name]}</p>}
+            {form.errors[name] && <p role="alert" className="mt-1 text-xs text-danger">{form.errors[name]}</p>}
         </div>
     );
 }

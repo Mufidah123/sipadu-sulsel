@@ -28,7 +28,7 @@ class InstansiController extends Controller
             'nama' => 'required|string|max:150|unique:instansi,nama',
             'singkatan' => 'nullable|string|max:30|unique:instansi,singkatan',
             'email' => 'nullable|email|max:100',
-            'telepon' => 'nullable|string|max:20',
+            'telepon' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
         ]));
 
         return back();
@@ -43,7 +43,7 @@ class InstansiController extends Controller
             'nama' => "required|string|max:150|unique:instansi,nama,$id,id_instansi",
             'singkatan' => "nullable|string|max:30|unique:instansi,singkatan,$id,id_instansi",
             'email' => 'nullable|email|max:100',
-            'telepon' => 'nullable|string|max:20',
+            'telepon' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
         ]))->save();
 
         return back();

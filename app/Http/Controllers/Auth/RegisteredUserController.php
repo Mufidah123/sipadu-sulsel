@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
         $request->validate([
             'nama' => 'required|string|max:100',
             'nik' => 'required|digits:16|unique:pengguna,nik',
-            'telepon' => 'nullable|string|max:20',
+            'telepon' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
             'email' => 'required|string|lowercase|email|max:100|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);

@@ -17,7 +17,7 @@ class ProfilController extends Controller
     {
         $request->user()->update($request->validate([
             'nama' => 'required|string|max:100',
-            'telepon' => 'nullable|string|max:20',
+            'telepon' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
         ]));
 
         return back();
