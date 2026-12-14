@@ -51,7 +51,7 @@ export default function Landing() {
     return (
         <div className="bg-canvas">
             <Head title="Layanan Pengaduan" />
-            <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-white text-primary">
+            <header className="sticky top-0 flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-white text-primary">
                 <Brand />
                 <nav className="hidden gap-8 text-sm md:flex">
                     <a href="#alur" className="transition hover:text-accent">Alur Pengaduan</a>
