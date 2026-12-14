@@ -1,13 +1,14 @@
+import { Lock, Mail, Phone, UserRound } from 'lucide-react';
 import AuthForm from '../../Components/AuthForm';
 
 const FIELDS = [
-    { name: 'nama', label: 'Nama lengkap' },
-    { name: 'email', label: 'Email', type: 'email' },
-    { name: 'telepon', label: 'Nomor telepon', type: 'tel' },
-    { name: 'password', label: 'Kata sandi', type: 'password' },
-    { name: 'password_confirmation', label: 'Ulangi kata sandi', type: 'password' },
+    { name: 'nama', label: 'Nama lengkap', icon: UserRound },
+    { name: 'email', label: 'Email', type: 'email', icon: Mail },
+    { name: 'telepon', label: 'Nomor telepon', type: 'tel', icon: Phone },
+    { name: 'password', label: 'Kata sandi', type: 'password', icon: Lock },
+    { name: 'password_confirmation', label: 'Ulangi kata sandi', type: 'password', icon: Lock },
 ];
 
 export default function Register() {
-    return <AuthForm title="Daftar akun" url="/register" submit="Daftar" fields={FIELDS} footer={{ href: '/login', label: 'Sudah punya akun? Masuk' }} />;
+    return <AuthForm title="Buat akun" subtitle="Daftar untuk mengirim pengaduan." url="/register" submit="Daftar" fields={FIELDS} />;
 }

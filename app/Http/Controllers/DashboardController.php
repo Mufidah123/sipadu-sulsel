@@ -17,6 +17,7 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard', [
             'ringkasan' => $this->dashboard->ringkasan($q),
+            'statistik' => $this->dashboard->statistik($q),
             'terbaru' => (clone $q)->latest('tanggal_pengajuan')->limit(5)->get()
                 ->map(fn ($p) => ['id' => $p->getKey(), ...$p->only('nomor_tiket', 'judul', 'status', 'prioritas')]),
         ]);
