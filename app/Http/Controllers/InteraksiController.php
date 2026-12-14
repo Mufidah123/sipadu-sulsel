@@ -14,10 +14,10 @@ class InteraksiController extends Controller
 
     public function __construct(private PengaduanService $service) {}
 
-    public static function simpanBerkas(UploadedFile $berkas, int $idPengaduan): void
+    public static function simpanBerkas(UploadedFile $berkas, int $id, string $kolom = 'id_pengaduan'): void
     {
         DB::table('lampiran')->insert([
-            'id_pengaduan' => $idPengaduan,
+            $kolom => $id,
             'nama_berkas' => $berkas->getClientOriginalName(),
             'jalur_penyimpanan' => $berkas->store('lampiran', 'local'),
             'tipe' => $berkas->getMimeType(),
@@ -37,8 +37,16 @@ class InteraksiController extends Controller
     public function unduh(Request $request, int $id)
     {
         $l = DB::table('lampiran')->where('id_lampiran', $id)->first();
-        abort_unless($l && $l->id_pengaduan, 404);
-        $this->pengaduan($request, $l->id_pengaduan);
+        abort_unless($l, 404);
+
+        if ($l->id_keberatan) {
+            $k = DB::table('keberatan')->where('id_keberatan', $l->id_keberatan)->first();
+            abort_unless($request->user()->peran === 'Admin Provinsi' || $k->id_pelapor == $request->user()->getKey(), 403);
+        } else {
+            $t = $l->id_tanggapan ? DB::table('tanggapan')->where('id_tanggapan', $l->id_tanggapan)->first() : null;
+            abort_if($t && $t->jenis === 'Internal' && $request->user()->peran === 'Masyarakat', 403);
+            $this->pengaduan($request, $t->id_pengaduan ?? $l->id_pengaduan);
+        }
 
         return Storage::disk('local')->download($l->jalur_penyimpanan, $l->nama_berkas);
     }
@@ -46,13 +54,28 @@ class InteraksiController extends Controller
     public function tanggapan(Request $request, int $id)
     {
         $this->pengaduan($request, $id);
-        $data = $request->validate(['isi' => 'required|string|max:2000', 'jenis' => 'nullable|in:Publik,Internal']);
+        $data = $request->validate(['isi' => 'required|string|max:2000', 'jenis' => 'nullable|in:Publik,Internal', 'berkas' => self::ATURAN_BERKAS]);
+        unset($data['berkas']);
 
         if ($request->user()->peran === 'Masyarakat' || empty($data['jenis'])) {
             $data['jenis'] = 'Publik';
         }
 
-        DB::table('tanggapan')->insert($data + ['id_pengaduan' => $id, 'id_penulis' => $request->user()->getKey()]);
+        $idTanggapan = DB::table('tanggapan')->insertGetId($data + ['id_pengaduan' => $id, 'id_penulis' => $request->user()->getKey()], 'id_tanggapan');
+
+        if ($request->hasFile('berkas')) {
+            self::simpanBerkas($request->file('berkas'), $idTanggapan, 'id_tanggapan');
+        }
+
+        return back();
+    }
+
+    public function prioritas(Request $request, int $id)
+    {
+        abort_unless(in_array($request->user()->peran, ['Admin Provinsi', 'Admin Instansi']), 403);
+        $this->pengaduan($request, $id)->forceFill(
+            $request->validate(['prioritas' => 'required|in:Rendah,Sedang,Tinggi'])
+        )->save();
 
         return back();
     }

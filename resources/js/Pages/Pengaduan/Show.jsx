@@ -2,6 +2,7 @@ import { Link, useForm, usePage } from '@inertiajs/react';
 import { Clock, FileText, MapPin, UserRound } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
+import Berkas from '../../Components/Berkas';
 import FormCard from '../../Components/FormCard';
 import FormField from '../../Components/FormField';
 import Rating from '../../Components/Rating';
@@ -24,7 +25,7 @@ function Bagian({ judul, children }) {
     );
 }
 
-export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, tanggapan, umpanBalik }) {
+export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, lampiranTanggapan, tanggapan, umpanBalik }) {
     const { user } = usePage().props.auth;
     const url = `/pengaduan/${p.id}`;
     const form = useForm({ catatan: '', id_instansi: '', id_petugas: '' });
@@ -76,6 +77,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                         <li key={t.id_tanggapan} className="rounded-xl bg-canvas p-3">
                             <p className="font-semibold">{t.nama} {t.jenis === 'Internal' && <span className="text-xs text-warning">(Internal)</span>}</p>
                             <p>{t.isi}</p>
+                            <Berkas items={lampiranTanggapan.filter((l) => l.id_tanggapan === t.id_tanggapan)} />
                         </li>
                     ))}
                 </ul>
@@ -88,11 +90,21 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                 initial={{ jenis: 'Publik' }}
                 fields={[
                     { name: 'isi', label: 'Komentar', type: 'textarea' },
+                    { name: 'berkas', label: 'Lampiran (opsional)', type: 'file' },
                     ...(user.peran === 'Masyarakat' ? [] : [{ name: 'jenis', label: 'Jenis', options: [['Publik', 'Publik'], ['Internal', 'Internal']] }]),
                 ]}
             />
             </div>
             <div className="space-y-4">
+            {['Admin Provinsi', 'Admin Instansi'].includes(user.peran) && (
+                <FormCard
+                    title="Prioritas"
+                    url={`${url}/prioritas`}
+                    method="patch"
+                    initial={p}
+                    fields={[{ name: 'prioritas', label: 'Tingkat prioritas', options: ['Rendah', 'Sedang', 'Tinggi'].map((v) => [v, v]) }]}
+                />
+            )}
             <Card title="Riwayat Penanganan">
                 <Timeline items={riwayat} />
             </Card>

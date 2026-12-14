@@ -20,6 +20,7 @@ class KeberatanController extends Controller
                 ->when($user->peran === 'Masyarakat', fn ($q) => $q->where('keberatan.id_pelapor', $user->getKey()))
                 ->orderByDesc('waktu_pengajuan')
                 ->get(['id_keberatan as id', 'nomor_tiket', 'alasan', 'keberatan.status', 'tanggapan']),
+            'lampiran' => DB::table('lampiran')->whereNotNull('id_keberatan')->get(['id_lampiran', 'nama_berkas', 'id_keberatan']),
             'pilihan' => $user->peran === 'Masyarakat'
                 ? $service->untuk($user)->get()->map(fn ($p) => [$p->getKey(), "{$p->nomor_tiket} - {$p->judul}"])
                 : [],
@@ -29,9 +30,14 @@ class KeberatanController extends Controller
     public function store(Request $request, PengaduanService $service)
     {
         abort_unless($request->user()->peran === 'Masyarakat', 403);
-        $data = $request->validate(['id_pengaduan' => 'required|integer', 'alasan' => 'required|string|max:2000']);
+        $data = $request->validate(['id_pengaduan' => 'required|integer', 'alasan' => 'required|string|max:2000', 'berkas' => InteraksiController::ATURAN_BERKAS]);
+        unset($data['berkas']);
         $service->untuk($request->user())->findOrFail($data['id_pengaduan']);
-        DB::table('keberatan')->insert($data + ['id_pelapor' => $request->user()->getKey()]);
+        $id = DB::table('keberatan')->insertGetId($data + ['id_pelapor' => $request->user()->getKey()], 'id_keberatan');
+
+        if ($request->hasFile('berkas')) {
+            InteraksiController::simpanBerkas($request->file('berkas'), $id, 'id_keberatan');
+        }
 
         return back();
     }

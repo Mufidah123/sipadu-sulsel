@@ -19,7 +19,7 @@ class AkunController extends Controller
 
         return Inertia::render('AdminProvinsi/Akun', [
             'akun' => User::orderBy('nama')->get()
-                ->map(fn ($u) => ['id' => $u->getKey(), ...$u->only('nama', 'email', 'peran', 'status_aktif')]),
+                ->map(fn ($u) => ['id' => $u->getKey(), ...$u->only('nama', 'email', 'peran', 'status_aktif', 'id_instansi')]),
             'peran' => array_map(fn ($p) => [$p, $p], self::PERAN),
             'instansi' => Instansi::where('status_aktif', true)->get()->map(fn ($i) => [$i->getKey(), $i->nama]),
         ]);
@@ -46,6 +46,37 @@ class AkunController extends Controller
         ]);
 
         return back();
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $this->khususAdmin($request);
+        $data = $request->validate([
+            'nama' => 'required|string|max:100',
+            'email' => "required|email|max:100|unique:pengguna,email,{$user->getKey()},id_pengguna",
+            'password' => ['nullable', Password::defaults()],
+            'peran' => ['required', Rule::in(self::PERAN)],
+            'id_instansi' => ['nullable', 'required_if:peran,Admin Instansi,Petugas', 'exists:instansi,id_instansi'],
+        ]);
+        abort_if($user->is($request->user()) && $data['peran'] !== $user->peran, 403);
+
+        $user->forceFill([
+            'nama' => $data['nama'],
+            'email' => $data['email'],
+            'peran' => $data['peran'],
+            'id_instansi' => in_array($data['peran'], ['Admin Instansi', 'Petugas']) ? $data['id_instansi'] : null,
+            ...(empty($data['password']) ? [] : ['kata_sandi_hash' => $data['password']]),
+        ])->save();
+
+        return back();
+    }
+
+    public function destroy(Request $request, User $user)
+    {
+        $this->khususAdmin($request);
+        abort_if($user->is($request->user()), 403);
+
+        return $this->hapus($user);
     }
 
     public function toggle(Request $request, User $user)

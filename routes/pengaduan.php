@@ -19,6 +19,7 @@ Route::middleware('auth')->group(function () {
     });
     Route::controller(\App\Http\Controllers\InteraksiController::class)->group(function () {
         Route::post('/pengaduan/{id}/tanggapan', 'tanggapan')->whereNumber('id');
+        Route::patch('/pengaduan/{id}/prioritas', 'prioritas')->whereNumber('id');
         Route::post('/pengaduan/{id}/lampiran', 'lampiran')->whereNumber('id');
         Route::post('/pengaduan/{id}/umpan-balik', 'umpanBalik')->whereNumber('id');
         Route::get('/lampiran/{id}', 'unduh')->whereNumber('id');
@@ -42,6 +43,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/opd', [InstansiController::class, 'index']);
         Route::post('/opd', [InstansiController::class, 'store']);
         Route::patch('/opd/{instansi}', [InstansiController::class, 'toggle']);
+        Route::put('/opd/{instansi}', [InstansiController::class, 'update']);
+        Route::delete('/opd/{instansi}', [InstansiController::class, 'destroy']);
+        Route::put('/akun/{user}', [AkunController::class, 'update']);
+        Route::delete('/akun/{user}', [AkunController::class, 'destroy']);
+        Route::put('/kategori/{kategori}', [ReferensiController::class, 'simpanKategori']);
+        Route::delete('/kategori/{kategori}', [ReferensiController::class, 'hapusKategori']);
         Route::get('/kategori', [ReferensiController::class, 'kategori']);
         Route::post('/kategori', [ReferensiController::class, 'simpanKategori']);
     });

@@ -32,6 +32,28 @@ class InstansiController extends Controller
         return back();
     }
 
+    public function update(Request $request, Instansi $instansi)
+    {
+        $this->khususAdmin($request);
+        $id = $instansi->getKey();
+
+        $instansi->forceFill($request->validate([
+            'nama' => "required|string|max:150|unique:instansi,nama,$id,id_instansi",
+            'singkatan' => "nullable|string|max:30|unique:instansi,singkatan,$id,id_instansi",
+            'email' => 'nullable|email|max:100',
+            'telepon' => 'nullable|string|max:20',
+        ]))->save();
+
+        return back();
+    }
+
+    public function destroy(Request $request, Instansi $instansi)
+    {
+        $this->khususAdmin($request);
+
+        return $this->hapus($instansi);
+    }
+
     public function toggle(Request $request, Instansi $instansi)
     {
         $this->khususAdmin($request);

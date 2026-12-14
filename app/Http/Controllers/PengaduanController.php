@@ -18,12 +18,19 @@ class PengaduanController extends Controller
     {
         $cari = $request->string('cari')->toString();
 
+        $filter = $request->only('cari', 'status', 'dari', 'sampai');
+        $request->validate(['dari' => 'nullable|date', 'sampai' => 'nullable|date']);
+
         return Inertia::render('Pengaduan/Index', [
-            'cari' => $cari,
+            'filter' => (object) $filter,
             'pengaduan' => $this->service->untuk($request->user())
                 ->when($cari, fn ($q) => $q->where(fn ($w) => $w->where('nomor_tiket', 'ilike', "%$cari%")->orWhere('judul', 'ilike', "%$cari%")))
-                ->latest('tanggal_pengajuan')->get()
-                ->map(fn ($p) => ['id' => $p->getKey(), ...$p->only('nomor_tiket', 'judul', 'status', 'prioritas')]),
+                
+                ->when($filter['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+                ->when($filter['dari'] ?? null, fn ($q, $v) => $q->whereDate('tanggal_pengajuan', '>=', $v))
+                ->when($filter['sampai'] ?? null, fn ($q, $v) => $q->whereDate('tanggal_pengajuan', '<=', $v))
+                ->latest('tanggal_pengajuan')->paginate(10)->withQueryString()
+                ->through(fn ($p) => ['id' => $p->getKey(), ...$p->only('nomor_tiket', 'judul', 'status', 'prioritas')]),
         ]);
     }
 
@@ -66,7 +73,7 @@ class PengaduanController extends Controller
         return Inertia::render('Pengaduan/Show', [
             'pengaduan' => [
                 'id' => $p->getKey(),
-                ...$p->only('nomor_tiket', 'judul', 'uraian', 'alamat_lokasi', 'status'),
+                ...$p->only('nomor_tiket', 'judul', 'uraian', 'alamat_lokasi', 'status', 'prioritas'),
                 'kategori' => $p->kategori?->nama,
                 'instansi' => $p->instansi?->nama,
                 'wilayah' => DB::table('wilayah')->where('id_wilayah', $p->id_wilayah)->value('nama'),
@@ -75,6 +82,8 @@ class PengaduanController extends Controller
             'riwayat' => DB::table('riwayat_status')->where('id_pengaduan', $id)->orderBy('id_riwayat')->get(),
             'aksi' => $this->service->aksiTersedia($user, $p),
             'lampiran' => DB::table('lampiran')->where('id_pengaduan', $id)->get(['id_lampiran', 'nama_berkas']),
+            'lampiranTanggapan' => DB::table('lampiran')->join('tanggapan', 'tanggapan.id_tanggapan', '=', 'lampiran.id_tanggapan')
+                ->where('tanggapan.id_pengaduan', $id)->get(['id_lampiran', 'nama_berkas', 'lampiran.id_tanggapan']),
             'tanggapan' => DB::table('tanggapan')->join('pengguna', 'id_pengguna', '=', 'id_penulis')
                 ->where('id_pengaduan', $id)
                 ->when($user->peran === 'Masyarakat', fn ($q) => $q->where('jenis', 'Publik'))
