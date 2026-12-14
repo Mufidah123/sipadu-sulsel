@@ -19,7 +19,7 @@ const KOLOM = [
     },
     { key: 'tanggal', label: 'Tanggal' },
     { key: 'instansi', label: 'Instansi' },
-    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.terlambat ? 'Terlambat' : r.status} /> },
     { key: 'aksi', label: 'Aksi', render: (r) => <Link className="whitespace-nowrap font-semibold text-accent" href={`/pengaduan/${r.id}`}>Detail →</Link> },
 ];
 

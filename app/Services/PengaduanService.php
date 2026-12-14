@@ -73,6 +73,7 @@ class PengaduanService
                     'id_petugas' => $data['id_petugas'],
                     'id_penugas' => $user->getKey(),
                 ]);
+                $p->tenggat = $data['tenggat'];
                 $this->beriTahu($data['id_petugas'], $p, "Anda ditugaskan menangani {$p->nomor_tiket}.");
             }
 

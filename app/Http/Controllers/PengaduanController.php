@@ -85,6 +85,8 @@ class PengaduanController extends Controller
                 'id' => $p->getKey(),
                 ...$p->only('nomor_tiket', 'judul', 'uraian', 'alamat_lokasi', 'status', 'prioritas'),
                 'kategori' => $p->kategori?->nama,
+                'tenggat' => $p->tenggat?->translatedFormat('d M Y'),
+                'terlambat' => $p->terlambat(),
                 'instansi' => $p->instansi?->nama,
                 'wilayah' => DB::table('wilayah')->where('id_wilayah', $p->id_wilayah)->value('nama'),
                 'tanggal' => $p->tanggal_pengajuan->translatedFormat('d M Y'),
@@ -115,6 +117,7 @@ class PengaduanController extends Controller
         $this->service->jalankan($user, $p, $aksi, $request->validate([
             'catatan' => ($aksi === 'kembalikan' ? 'required' : 'nullable').'|string|max:1000',
             'id_instansi' => $aksi === 'distribusi' ? 'required|exists:instansi,id_instansi' : 'exclude',
+            'tenggat' => $aksi === 'tugaskan' ? 'required|date|after_or_equal:today' : 'exclude',
             'id_petugas' => $aksi === 'tugaskan'
                 ? "required|exists:pengguna,id_pengguna,peran,Petugas,id_instansi,{$p->id_instansi}"
                 : 'exclude',

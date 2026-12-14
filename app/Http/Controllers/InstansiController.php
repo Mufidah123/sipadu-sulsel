@@ -13,8 +13,10 @@ class InstansiController extends Controller
         $this->khususAdmin($request);
 
         return Inertia::render('AdminProvinsi/Instansi', [
-            'instansi' => Instansi::orderBy('nama')->get()
-                ->map(fn ($i) => [...$i->only('nama', 'singkatan', 'email', 'telepon', 'status_aktif'), 'id' => $i->id_instansi]),
+            'instansi' => Instansi::orderBy('nama')
+                ->selectRaw("instansi.*, (SELECT COUNT(*) FROM pengguna WHERE pengguna.id_instansi = instansi.id_instansi AND peran = 'Petugas') AS petugas")
+                ->get()
+                ->map(fn ($i) => [...$i->only('nama', 'singkatan', 'email', 'telepon', 'status_aktif', 'petugas'), 'id' => $i->id_instansi]),
         ]);
     }
 

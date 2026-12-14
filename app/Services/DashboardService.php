@@ -19,7 +19,7 @@ class DashboardService
     }
 
     /** Data tambahan untuk dashboard Admin Provinsi. */
-    public function provinsi($q): array
+    public function provinsi($q, $disaring, ?int $opd): array
     {
         $proses = "'".implode("','", self::PROSES)."'";
         $hitung = "COUNT(*) AS total,
@@ -45,15 +45,32 @@ class DashboardService
             ];
         });
 
-        $respons = DB::selectOne('SELECT AVG(EXTRACT(EPOCH FROM (r.waktu - p.tanggal_pengajuan))) / 86400 AS hari
-            FROM pengaduan p
-            JOIN (SELECT id_pengaduan, MIN(waktu) AS waktu FROM riwayat_status WHERE status_lama IS NOT NULL GROUP BY 1) r
-            USING (id_pengaduan)');
+        // panel kinerja bisa disaring per OPD
+        $kinerja = (clone $disaring)->when($opd, fn ($query) => $query->where('pengaduan.id_instansi', $opd));
+        $ids = (clone $kinerja)->select('id_pengaduan');
+
+        $hari = DB::query()->fromSub(
+            DB::table('riwayat_status')->whereNotNull('status_lama')->whereIn('id_pengaduan', $ids)
+                ->selectRaw('id_pengaduan, MIN(waktu) AS waktu')->groupBy('id_pengaduan'), 'r'
+        )->join('pengaduan as p', 'p.id_pengaduan', '=', 'r.id_pengaduan')
+            ->selectRaw('AVG(EXTRACT(EPOCH FROM (r.waktu - p.tanggal_pengajuan))) / 86400 AS hari')->value('hari');
+
+        $selesai = (clone $kinerja)->where('status', 'Selesai')->whereNotNull('tenggat');
+        $jumlah = (clone $selesai)->count();
+        $tepat = (clone $selesai)->whereRaw("(SELECT MAX(waktu) FROM riwayat_status r
+            WHERE r.id_pengaduan = pengaduan.id_pengaduan AND r.status_baru = 'Menunggu Konfirmasi')::date <= tenggat")->count();
+
+        $total = (clone $kinerja)->count();
 
         return [
             'tren' => $tren,
-            'hariRespons' => $respons->hari === null ? null : round($respons->hari, 1),
-            'ditolak' => (clone $q)->where('status', 'Ditolak')->count(),
+            'terlambat' => (clone $disaring)->terlambat()->count(),
+            'kinerja' => [
+                'persen' => $total ? round((clone $kinerja)->where('status', 'Selesai')->count() / $total * 100) : 0,
+                'hari' => $hari === null ? null : round($hari, 1),
+                'terlambat' => (clone $kinerja)->terlambat()->count(),
+                'sesuaiTenggat' => $jumlah ? round($tepat / $jumlah * 100) : null,
+            ],
         ];
     }
 

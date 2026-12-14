@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Instansi;
 use App\Services\DashboardService;
 use App\Services\PengaduanService;
 use Illuminate\Http\Request;
@@ -13,12 +14,22 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        $q = $this->pengaduan->untuk($request->user());
-
+        $semua = $this->pengaduan->untuk($request->user());
         $admin = $request->user()->peran === 'Admin Provinsi';
+        $filter = $admin ? $request->validate([
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
+            'opd' => 'nullable|integer',
+        ]) : [];
+        $q = (clone $semua)
+            ->when($filter['dari'] ?? null, fn ($query, $v) => $query->whereDate('tanggal_pengajuan', '>=', $v))
+            ->when($filter['sampai'] ?? null, fn ($query, $v) => $query->whereDate('tanggal_pengajuan', '<=', $v));
 
         return Inertia::render($admin ? 'AdminProvinsi/Dashboard' : 'Dashboard', [
-            ...($admin ? $this->dashboard->provinsi($q) : []),
+            ...($admin ? $this->dashboard->provinsi($semua, $q, isset($filter['opd']) ? (int) $filter['opd'] : null) + [
+                'filter' => (object) $filter,
+                'opd' => Instansi::orderBy('nama')->get()->map(fn ($i) => [$i->getKey(), $i->nama]),
+            ] : []),
             'ringkasan' => $this->dashboard->ringkasan($q),
             'statistik' => $this->dashboard->statistik($q),
             'terbaru' => (clone $q)->with(['instansi', 'kategori'])->latest('tanggal_pengajuan')->limit(5)->get()->map(fn ($p) => $p->ringkas()),

@@ -1,4 +1,5 @@
 const WARNA = {
+    Terlambat: 'bg-red-50 text-danger',
     Selesai: 'bg-teal-50 text-accent',
     Ditolak: 'bg-red-50 text-red-700',
     Dibatalkan: 'bg-slate-100 text-slate-600',

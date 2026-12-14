@@ -4,7 +4,6 @@ const KOLOM = [
     { key: 'nama', label: 'Nama' },
     { key: 'email', label: 'Email' },
     { key: 'peran', label: 'Peran' },
-    { key: 'status_aktif', label: 'Status', render: (r) => (r.status_aktif ? 'Aktif' : 'Nonaktif') },
 ];
 
 export default function Akun({ akun, peran, instansi }) {
@@ -16,5 +15,5 @@ export default function Akun({ akun, peran, instansi }) {
         { name: 'id_instansi', label: 'OPD (Admin Instansi dan Petugas)', options: instansi },
     ];
 
-    return <MasterData title="Manajemen Akun" url="/admin-provinsi/akun" fields={fields} columns={KOLOM} rows={akun} toggle />;
+    return <MasterData title="Manajemen Akun" nama="Akun" subtitle="Kelola akun pengguna dan perannya" url="/admin-provinsi/akun" fields={fields} columns={KOLOM} rows={akun} toggle />;
 }

@@ -9,5 +9,5 @@ export default function Kategori({ kategori, instansi }) {
         { name: 'id_instansi', label: 'OPD penanggung jawab', options: instansi },
     ];
 
-    return <MasterData title="Kategori Pengaduan" url="/admin-provinsi/kategori" fields={fields} columns={KOLOM} rows={kategori} />;
+    return <MasterData title="Kategori Pengaduan" nama="Kategori" subtitle="Kelola kategori dan OPD penanggung jawabnya" url="/admin-provinsi/kategori" fields={fields} columns={KOLOM} rows={kategori} />;
 }

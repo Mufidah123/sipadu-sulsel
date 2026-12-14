@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Clock, FileText, MapPin, UserRound } from 'lucide-react';
+import { CalendarClock, Clock, FileText, MapPin, UserRound } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
 import Berkas from '../../Components/Berkas';
@@ -28,7 +28,7 @@ function Bagian({ judul, children }) {
 export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, lampiranTanggapan, tanggapan, umpanBalik }) {
     const { user } = usePage().props.auth;
     const url = `/pengaduan/${p.id}`;
-    const form = useForm({ catatan: '', id_instansi: '', id_petugas: '' });
+    const form = useForm({ catatan: '', id_instansi: '', id_petugas: '', tenggat: '' });
 
     const jalankan = (nama) => {
         form.transform((data) => ({ ...data, aksi: nama }));
@@ -54,6 +54,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     <InfoTile icon={MapPin} label="Wilayah" value={p.wilayah} />
                     <InfoTile icon={UserRound} label="Instansi tujuan" value={p.instansi ?? 'Belum ditentukan'} />
                     <InfoTile icon={Clock} label="Tanggal dikirim" value={p.tanggal} />
+                    <InfoTile icon={CalendarClock} label={p.terlambat ? 'Tenggat (terlambat)' : 'Tenggat'} value={p.tenggat ?? 'Belum ditentukan'} />
                 </div>
                 <div className="mt-5 divide-y divide-slate-200 text-sm">
                     <Bagian judul="Lokasi">{p.alamat_lokasi ?? '-'}</Bagian>
@@ -123,6 +124,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     <div className="space-y-3">
                         {aksi.includes('distribusi') && <FormField name="id_instansi" label="OPD tujuan" options={instansi} form={form} />}
                         {aksi.includes('tugaskan') && <FormField name="id_petugas" label="Petugas" options={petugas} form={form} />}
+                        {aksi.includes('tugaskan') && <FormField name="tenggat" label="Tenggat penyelesaian" type="date" form={form} />}
                         <FormField name="catatan" label="Catatan (wajib jika dikembalikan)" type="textarea" form={form} />
                         <div className="flex flex-wrap gap-2">
                             {aksi.map((a) => <Button key={a} type="button" disabled={form.processing} onClick={() => jalankan(a)}>{LABEL[a]}</Button>)}

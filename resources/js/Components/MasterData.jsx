@@ -7,7 +7,7 @@ import DataTable from './DataTable';
 import FormField from './FormField';
 
 /** Halaman tambah, ubah, dan hapus yang dipakai OPD, Akun, dan Kategori. */
-export default function MasterData({ title, url, fields, columns, rows, toggle }) {
+export default function MasterData({ title, url, fields, columns, rows, toggle, subtitle, nama }) {
     const kosong = Object.fromEntries(fields.map((f) => [f.name, '']));
     const form = useForm(kosong);
     const [ubah, setUbah] = useState(null);
@@ -40,31 +40,44 @@ export default function MasterData({ title, url, fields, columns, rows, toggle }
         render: (row) => (
             <span className="flex gap-3 font-semibold">
                 <button type="button" className="text-secondary" onClick={() => edit(row)}>Ubah</button>
-                {toggle && (
-                    <button type="button" className="text-warning" onClick={() => router.patch(`${url}/${row.id}`, {}, { preserveScroll: true })}>
-                        {row.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}
-                    </button>
-                )}
                 <button type="button" className="text-danger" onClick={() => hapus(row)}>Hapus</button>
             </span>
         ),
     };
 
+    // lencana status sekaligus tombol aktif/nonaktif
+    const status = {
+        key: 'status_aktif',
+        label: 'Status',
+        render: (row) => (
+            <button
+                type="button"
+                title="Klik untuk mengubah status"
+                className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${row.status_aktif ? 'border-accent text-accent' : 'border-neutral text-neutral'}`}
+                onClick={() => router.patch(`${url}/${row.id}`, {}, { preserveScroll: true })}
+            >
+                {row.status_aktif ? 'Aktif' : 'Nonaktif'}
+            </button>
+        ),
+    };
+
     return (
-        <AppLayout title={title}>
-            <Card title={ubah ? 'Ubah data' : 'Tambah data'}>
-                <form onSubmit={simpan} className="grid items-start gap-3 sm:grid-cols-2">
-                    {fields.map((f) => <FormField key={f.name} {...f} form={form} />)}
-                    <div className="flex gap-2 sm:col-span-2">
-                        <Button disabled={form.processing}>Simpan</Button>
-                        {ubah && <button type="button" className="px-3 text-sm text-neutral" onClick={selesai}>Batal</button>}
-                    </div>
-                </form>
-            </Card>
-            <Card title="Daftar">
-                {errors.hapus && <p className="mb-3 text-sm text-danger">{errors.hapus}</p>}
-                <DataTable columns={[...columns, aksi]} rows={rows} />
-            </Card>
+        <AppLayout title={title} subtitle={subtitle}>
+            <div className="grid items-start gap-4 xl:grid-cols-3">
+                <Card title={`Daftar ${nama}`} className="xl:col-span-2">
+                    {errors.hapus && <p className="mb-3 text-sm text-danger">{errors.hapus}</p>}
+                    <DataTable columns={[...columns, ...(toggle ? [status] : []), aksi]} rows={rows} />
+                </Card>
+                <Card title={`${ubah ? 'Ubah' : 'Tambah'} ${nama}`}>
+                    <form onSubmit={simpan} className="space-y-3">
+                        {fields.map((f) => <FormField key={f.name} {...f} form={form} />)}
+                        <div className="flex gap-2">
+                            <Button disabled={form.processing}>Simpan</Button>
+                            <button type="button" className="rounded-lg border border-secondary px-4 text-sm font-semibold text-secondary" onClick={selesai}>Batal</button>
+                        </div>
+                    </form>
+                </Card>
+            </div>
         </AppLayout>
     );
 }
