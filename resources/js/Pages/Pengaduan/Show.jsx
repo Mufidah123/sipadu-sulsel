@@ -13,7 +13,7 @@ import AppLayout from '../../Layouts/AppLayout';
 
 const LABEL = {
     distribusi: 'Teruskan ke OPD', verifikasi: 'Verifikasi', tolak: 'Tolak', tugaskan: 'Tugaskan petugas',
-    proses: 'Mulai proses', laporkan: 'Laporkan selesai', konfirmasi: 'Konfirmasi selesai',
+    proses: 'Mulai proses', laporkan: 'Laporkan selesai', konfirmasi: 'Konfirmasi selesai', kembalikan: 'Belum selesai, kembalikan',
 };
 
 function Bagian({ judul, children }) {
@@ -70,7 +70,9 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     </Bagian>
                 </div>
             </Card>
+            {user.peran !== 'Pimpinan' && (
             <FormCard title="Unggah lampiran" url={`${url}/lampiran`} submit="Unggah" fields={[{ name: 'berkas', label: 'Berkas (maks. 2 MB)', type: 'file' }]} />
+            )}
             <Card title="Komentar">
                 <ul className="space-y-3 text-sm">
                     {tanggapan.map((t) => (
@@ -83,6 +85,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                 </ul>
                 {tanggapan.length === 0 && <p className="text-sm text-neutral">Belum ada komentar.</p>}
             </Card>
+            {user.peran !== 'Pimpinan' && (
             <FormCard
                 title="Tulis komentar"
                 url={`${url}/tanggapan`}
@@ -94,6 +97,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     ...(user.peran === 'Masyarakat' ? [] : [{ name: 'jenis', label: 'Jenis', options: [['Publik', 'Publik'], ['Internal', 'Internal']] }]),
                 ]}
             />
+            )}
             </div>
             <div className="space-y-4">
             {['Admin Provinsi', 'Admin Instansi'].includes(user.peran) && (
@@ -119,7 +123,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     <div className="space-y-3">
                         {aksi.includes('distribusi') && <FormField name="id_instansi" label="OPD tujuan" options={instansi} form={form} />}
                         {aksi.includes('tugaskan') && <FormField name="id_petugas" label="Petugas" options={petugas} form={form} />}
-                        <FormField name="catatan" label="Catatan" type="textarea" form={form} />
+                        <FormField name="catatan" label="Catatan (wajib jika dikembalikan)" type="textarea" form={form} />
                         <div className="flex flex-wrap gap-2">
                             {aksi.map((a) => <Button key={a} type="button" disabled={form.processing} onClick={() => jalankan(a)}>{LABEL[a]}</Button>)}
                         </div>

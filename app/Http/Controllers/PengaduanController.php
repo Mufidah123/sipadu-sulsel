@@ -12,25 +12,35 @@ use Inertia\Inertia;
 
 class PengaduanController extends Controller
 {
+    private const KELOMPOK = [
+        'Diproses' => ['Diverifikasi', 'Didistribusikan', 'Diproses'],
+        'Menunggu' => ['Menunggu Verifikasi', 'Menunggu Konfirmasi'],
+        'Selesai' => ['Selesai'],
+    ];
+
     public function __construct(private PengaduanService $service) {}
 
     public function index(Request $request)
     {
         $cari = $request->string('cari')->toString();
 
-        $filter = $request->only('cari', 'status', 'dari', 'sampai');
+        $filter = $request->only('cari', 'status', 'dari', 'sampai', 'kelompok');
+        $dasar = $this->service->untuk($request->user());
         $request->validate(['dari' => 'nullable|date', 'sampai' => 'nullable|date']);
 
         return Inertia::render('Pengaduan/Index', [
             'filter' => (object) $filter,
-            'pengaduan' => $this->service->untuk($request->user())
+            'tab' => collect(['Semua' => (clone $dasar)->count()])
+                ->merge(collect(self::KELOMPOK)->map(fn ($status) => (clone $dasar)->whereIn('status', $status)->count())),
+            'pengaduan' => (clone $dasar)->with('instansi')
+                ->when(self::KELOMPOK[$filter['kelompok'] ?? ''] ?? null, fn ($q, $v) => $q->whereIn('status', $v))
                 ->when($cari, fn ($q) => $q->where(fn ($w) => $w->where('nomor_tiket', 'ilike', "%$cari%")->orWhere('judul', 'ilike', "%$cari%")))
                 
                 ->when($filter['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
                 ->when($filter['dari'] ?? null, fn ($q, $v) => $q->whereDate('tanggal_pengajuan', '>=', $v))
                 ->when($filter['sampai'] ?? null, fn ($q, $v) => $q->whereDate('tanggal_pengajuan', '<=', $v))
                 ->latest('tanggal_pengajuan')->paginate(10)->withQueryString()
-                ->through(fn ($p) => ['id' => $p->getKey(), ...$p->only('nomor_tiket', 'judul', 'status', 'prioritas')]),
+                ->through(fn ($p) => $p->ringkas()),
         ]);
     }
 
@@ -103,7 +113,7 @@ class PengaduanController extends Controller
         abort_unless(in_array($aksi, $this->service->aksiTersedia($user, $p), true), 403);
 
         $this->service->jalankan($user, $p, $aksi, $request->validate([
-            'catatan' => 'nullable|string|max:1000',
+            'catatan' => ($aksi === 'kembalikan' ? 'required' : 'nullable').'|string|max:1000',
             'id_instansi' => $aksi === 'distribusi' ? 'required|exists:instansi,id_instansi' : 'exclude',
             'id_petugas' => $aksi === 'tugaskan'
                 ? "required|exists:pengguna,id_pengguna,peran,Petugas,id_instansi,{$p->id_instansi}"

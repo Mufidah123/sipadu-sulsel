@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Services\PengaduanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class KeberatanController extends Controller
 {
+    /** Keberatan hanya untuk pengaduan yang sudah berakhir, satu kali per pengaduan. */
+    private const STATUS_BOLEH = ['Selesai', 'Ditolak'];
+
     public function index(Request $request, PengaduanService $service)
     {
         $user = $request->user();
@@ -22,7 +26,10 @@ class KeberatanController extends Controller
                 ->get(['id_keberatan as id', 'nomor_tiket', 'alasan', 'keberatan.status', 'tanggapan']),
             'lampiran' => DB::table('lampiran')->whereNotNull('id_keberatan')->get(['id_lampiran', 'nama_berkas', 'id_keberatan']),
             'pilihan' => $user->peran === 'Masyarakat'
-                ? $service->untuk($user)->get()->map(fn ($p) => [$p->getKey(), "{$p->nomor_tiket} - {$p->judul}"])
+                ? $service->untuk($user)
+                    ->whereIn('status', self::STATUS_BOLEH)
+                    ->whereNotIn('id_pengaduan', DB::table('keberatan')->select('id_pengaduan'))
+                    ->get()->map(fn ($p) => [$p->getKey(), "{$p->nomor_tiket} - {$p->judul}"])
                 : [],
         ]);
     }
@@ -32,8 +39,19 @@ class KeberatanController extends Controller
         abort_unless($request->user()->peran === 'Masyarakat', 403);
         $data = $request->validate(['id_pengaduan' => 'required|integer', 'alasan' => 'required|string|max:2000', 'berkas' => InteraksiController::ATURAN_BERKAS]);
         unset($data['berkas']);
-        $service->untuk($request->user())->findOrFail($data['id_pengaduan']);
-        $id = DB::table('keberatan')->insertGetId($data + ['id_pelapor' => $request->user()->getKey()], 'id_keberatan');
+        $id = DB::transaction(function () use ($request, $service, $data) {
+            // baris dikunci agar klik ganda tidak membuat dua keberatan
+            $p = $service->untuk($request->user())->lockForUpdate()->findOrFail($data['id_pengaduan']);
+
+            if (! in_array($p->status, self::STATUS_BOLEH)) {
+                throw ValidationException::withMessages(['id_pengaduan' => 'Keberatan hanya untuk pengaduan yang selesai atau ditolak.']);
+            }
+            if (DB::table('keberatan')->where('id_pengaduan', $p->getKey())->exists()) {
+                throw ValidationException::withMessages(['id_pengaduan' => 'Pengaduan ini sudah pernah diajukan keberatan.']);
+            }
+
+            return DB::table('keberatan')->insertGetId($data + ['id_pelapor' => $request->user()->getKey()], 'id_keberatan');
+        });
 
         if ($request->hasFile('berkas')) {
             InteraksiController::simpanBerkas($request->file('berkas'), $id, 'id_keberatan');
@@ -45,10 +63,14 @@ class KeberatanController extends Controller
     public function tanggapi(Request $request, int $id)
     {
         abort_unless($request->user()->peran === 'Admin Provinsi', 403);
-        DB::table('keberatan')->where('id_keberatan', $id)->update($request->validate([
+        $data = $request->validate([
             'status' => 'required|in:Diterima,Ditolak',
             'tanggapan' => 'required|string|max:2000',
-        ]) + ['id_peninjau' => $request->user()->getKey(), 'waktu_pembaruan' => now()]);
+        ]);
+
+        $diubah = DB::table('keberatan')->where('id_keberatan', $id)->where('status', 'Diajukan')
+            ->update($data + ['id_peninjau' => $request->user()->getKey(), 'waktu_pembaruan' => now()]);
+        abort_unless($diubah, 403, 'Keberatan ini sudah ditanggapi.');
 
         return back();
     }

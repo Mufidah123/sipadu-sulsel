@@ -1,20 +1,34 @@
-export default function LineChart({ data }) {
-    if (!data.length) return <p className="text-sm text-slate-500">Belum ada data.</p>;
+export default function LineChart({ data, series }) {
+    if (!data.length) return <p className="text-sm text-neutral">Belum ada data.</p>;
 
-    const maks = Math.max(...data.map((d) => Number(d.jumlah)));
-    const x = (i) => (data.length === 1 ? 200 : 20 + (i * 360) / (data.length - 1));
-    const y = (n) => 140 - (n / maks) * 120;
+    const maks = Math.max(1, ...data.flatMap((d) => series.map((s) => Number(d[s.key]))));
+    const x = (i) => (data.length === 1 ? 220 : 40 + (i * 340) / (data.length - 1));
+    const y = (n) => 150 - (n / maks) * 130;
 
     return (
-        <svg viewBox="0 0 400 170" className="w-full" role="img" aria-label="Grafik pengaduan per bulan">
-            <polyline fill="none" stroke="#2563eb" strokeWidth="2" points={data.map((d, i) => `${x(i)},${y(d.jumlah)}`).join(' ')} />
-            {data.map((d, i) => (
-                <g key={d.nama} textAnchor="middle" fontSize="10" fill="#475569">
-                    <circle cx={x(i)} cy={y(d.jumlah)} r="4" fill="#2563eb" />
-                    <text x={x(i)} y={y(d.jumlah) - 8}>{d.jumlah}</text>
-                    <text x={x(i)} y="162">{d.nama}</text>
-                </g>
-            ))}
-        </svg>
+        <>
+            <ul className="mb-2 flex justify-end gap-4 text-xs text-neutral">
+                {series.map((s) => (
+                    <li key={s.key} className="flex items-center gap-1">
+                        <span className="h-2 w-2 rounded-full" style={{ background: s.warna }} /> {s.label}
+                    </li>
+                ))}
+            </ul>
+            <svg viewBox="0 0 400 175" className="w-full" role="img" aria-label="Grafik tren pengaduan">
+                {[0, 0.5, 1].map((f) => (
+                    <g key={f}>
+                        <line x1="34" x2="390" y1={y(maks * f)} y2={y(maks * f)} stroke="#e2e8f0" />
+                        <text x="28" y={y(maks * f) + 3} textAnchor="end" fontSize="9" fill="#64748b">{Math.round(maks * f)}</text>
+                    </g>
+                ))}
+                {data.map((d, i) => <text key={d.nama} x={x(i)} y="170" textAnchor="middle" fontSize="9" fill="#64748b">{d.nama}</text>)}
+                {series.map((s) => (
+                    <g key={s.key} fill={s.warna}>
+                        <polyline fill="none" stroke={s.warna} strokeWidth="2" points={data.map((d, i) => `${x(i)},${y(d[s.key])}`).join(' ')} />
+                        {data.map((d, i) => <circle key={d.nama} cx={x(i)} cy={y(d[s.key])} r="3"><title>{`${s.label} ${d.nama}: ${d[s.key]}`}</title></circle>)}
+                    </g>
+                ))}
+            </svg>
+        </>
     );
 }

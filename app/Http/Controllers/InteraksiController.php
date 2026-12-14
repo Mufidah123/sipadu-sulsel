@@ -27,6 +27,7 @@ class InteraksiController extends Controller
 
     public function lampiran(Request $request, int $id)
     {
+        abort_if($request->user()->peran === 'Pimpinan', 403);
         $this->pengaduan($request, $id);
         $request->validate(['berkas' => 'required|'.self::ATURAN_BERKAS]);
         self::simpanBerkas($request->file('berkas'), $id);
@@ -53,6 +54,7 @@ class InteraksiController extends Controller
 
     public function tanggapan(Request $request, int $id)
     {
+        abort_if($request->user()->peran === 'Pimpinan', 403);
         $this->pengaduan($request, $id);
         $data = $request->validate(['isi' => 'required|string|max:2000', 'jenis' => 'nullable|in:Publik,Internal', 'berkas' => self::ATURAN_BERKAS]);
         unset($data['berkas']);

@@ -1,4 +1,6 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import StatusTabs from '../../Components/StatusTabs';
 import Card from '../../Components/Card';
 import Pagination from '../../Components/Pagination';
 import PengaduanTable from '../../Components/PengaduanTable';
@@ -8,7 +10,7 @@ const STATUS = ['Menunggu Verifikasi', 'Diverifikasi', 'Didistribusikan', 'Dipro
 const JUDUL = { Masyarakat: 'Riwayat Pengaduan', 'Admin Instansi': 'Pengaduan Masuk', Petugas: 'Tugas Saya', 'Admin Provinsi': 'Distribusi Pengaduan' };
 const GAYA = 'rounded-xl border-slate-200 text-sm';
 
-export default function Index({ pengaduan, filter }) {
+export default function Index({ pengaduan, filter, tab }) {
     const { user } = usePage().props.auth;
 
     const saring = (e) => {
@@ -17,7 +19,16 @@ export default function Index({ pengaduan, filter }) {
     };
 
     return (
-        <AppLayout title={JUDUL[user.peran] ?? 'Daftar Pengaduan'}>
+        <AppLayout
+            title={JUDUL[user.peran] ?? 'Daftar Pengaduan'}
+            subtitle={user.peran === 'Masyarakat' ? 'Semua laporan yang pernah Anda kirimkan.' : undefined}
+            action={user.peran === 'Masyarakat' && (
+                <Link href="/pengaduan/buat" className="flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white">
+                    <Plus size={16} /> Buat Pengaduan
+                </Link>
+            )}
+        >
+            <StatusTabs tab={tab} aktif={filter.kelompok} />
             <Card>
                 <form key={JSON.stringify(filter)} onSubmit={saring} className="mb-4 flex flex-wrap gap-2">
                     <input name="cari" defaultValue={filter.cari} placeholder="Nomor tiket atau judul" aria-label="Cari" className={GAYA} />

@@ -6,6 +6,11 @@ const BARIS = 'flex w-full items-center gap-3 rounded-l-full py-3 pl-4 text-sm f
 
 export default function Sidebar({ items, open, onClose }) {
     const { url } = usePage();
+    // hanya satu menu aktif: yang alamatnya paling cocok (terpanjang)
+    const path = url.split('?')[0];
+    const aktif = items
+        .filter((i) => path === i.href || path.startsWith(`${i.href}/`))
+        .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
     return (
         <>
@@ -19,7 +24,7 @@ export default function Sidebar({ items, open, onClose }) {
                         <Link
                             key={href}
                             href={href}
-                            className={`${BARIS} ${url.startsWith(href) ? 'bg-white text-primary' : 'hover:bg-white/10'}`}
+                            className={`${BARIS} ${href === aktif ? 'bg-white text-primary' : 'hover:bg-white/10'}`}
                         >
                             <Icon size={18} /> {label}
                         </Link>

@@ -14,9 +14,11 @@ class PengaduanService
         'distribusi' => ['Admin Provinsi', ['Menunggu Verifikasi'], 'Menunggu Verifikasi'],
         'verifikasi' => ['Admin Instansi', ['Menunggu Verifikasi'], 'Diverifikasi'],
         'tolak' => ['Admin Instansi', ['Menunggu Verifikasi'], 'Ditolak'],
-        'tugaskan' => ['Admin Instansi', ['Diverifikasi'], 'Didistribusikan'],
+        // juga untuk ganti petugas jika petugas lama berhalangan
+        'tugaskan' => ['Admin Instansi', ['Diverifikasi', 'Didistribusikan', 'Diproses'], 'Didistribusikan'],
         'proses' => ['Petugas', ['Didistribusikan'], 'Diproses'],
         'laporkan' => ['Petugas', ['Diproses'], 'Menunggu Konfirmasi'],
+        'kembalikan' => ['Masyarakat', ['Menunggu Konfirmasi'], 'Diproses'],
         'konfirmasi' => ['Masyarakat', ['Menunggu Konfirmasi'], 'Selesai'],
     ];
 

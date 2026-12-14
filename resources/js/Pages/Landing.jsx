@@ -25,8 +25,8 @@ const CTA = 'rounded-xl px-5 py-3 text-sm font-semibold';
 function Section({ id, title, className = '', children }) {
     return (
         <section id={id} className={`px-6 py-14 ${className}`}>
-            <div className="mx-auto max-w-6xl">
-                <h2 className="mb-8 text-center text-3xl font-bold text-primary">{title}</h2>
+            <div className="max-w-6xl mx-auto">
+                <h2 className="mb-8 text-3xl font-bold text-center text-primary">{title}</h2>
                 {children}
             </div>
         </section>
@@ -37,7 +37,7 @@ function Fitur({ items }) {
     return (
         <div className="grid gap-4 md:grid-cols-3">
             {items.map(([Icon, judul, isi]) => (
-                <div key={judul} className="rounded-2xl bg-white p-6 shadow-md">
+                <div key={judul} className="p-6 bg-white shadow-md rounded-2xl">
                     <Icon className="mb-4 text-accent" />
                     <h3 className="font-semibold text-primary">{judul}</h3>
                     <p className="mt-1 text-sm text-neutral">{isi}</p>
@@ -51,7 +51,7 @@ export default function Landing() {
     return (
         <div className="bg-canvas">
             <Head title="Layanan Pengaduan" />
-            <header className="flex flex-wrap items-center justify-between gap-3 bg-white px-6 py-3 text-primary">
+            <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-white text-primary">
                 <Brand />
                 <nav className="hidden gap-8 text-sm md:flex">
                     <a href="#alur">Alur Pengaduan</a>
@@ -62,8 +62,8 @@ export default function Landing() {
                     <Link href="/register" className={`${CTA} bg-accent text-white`}>Daftar</Link>
                 </div>
             </header>
-            <section className="bg-blue-50 px-6 py-14">
-                <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
+            <section className="px-6 bg-blue-50 py-14">
+                <div className="grid items-center max-w-6xl gap-8 mx-auto lg:grid-cols-2">
                     <div>
                         <h1 className="text-4xl font-bold leading-tight text-primary sm:text-5xl">Suara Anda,<br />Perubahan untuk<br /><span className="text-accent">Sulawesi Selatan.</span></h1>
                         <p className="my-6 text-neutral">Sampaikan laporan layanan publik secara aman, transparan, dan terpantau.</p>
@@ -72,10 +72,10 @@ export default function Landing() {
                             <a href="#alur" className={`${CTA} bg-white text-primary`}>Pelajari Alur</a>
                         </div>
                     </div>
-                    <div className="rounded-2xl bg-white p-6 shadow-lg">
+                    <div className="p-6 bg-white shadow-lg rounded-2xl">
                         <h2 className="mb-4 text-lg font-bold text-primary">Satu kanal untuk aspirasi warga</h2>
                         {PRIVASI.map(([Icon, teks]) => (
-                            <p key={teks} className="mt-3 flex items-center gap-3 rounded-xl bg-canvas p-4 text-sm font-semibold text-primary">
+                            <p key={teks} className="flex items-center gap-3 p-4 mt-3 text-sm font-semibold rounded-xl bg-canvas text-primary">
                                 <Icon size={18} /> <span className="mr-auto">{teks}</span> <Check size={16} className="text-accent" />
                             </p>
                         ))}
@@ -86,7 +86,7 @@ export default function Landing() {
             <Section title="Apa yang bisa dilaporkan?" className="bg-white">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                     {KATEGORI.map(([Icon, nama]) => (
-                        <div key={nama} className="grid justify-items-center gap-3 rounded-2xl bg-canvas p-6 text-center text-sm font-semibold text-primary">
+                        <div key={nama} className="grid gap-3 p-6 text-sm font-semibold text-center justify-items-center rounded-2xl bg-canvas text-primary">
                             <Icon className="text-accent" /> {nama}
                         </div>
                     ))}
@@ -94,23 +94,23 @@ export default function Landing() {
             </Section>
             <Section title="Mengapa melapor lewat SIPADU?" className="bg-blue-50"><Fitur items={ALASAN} /></Section>
             <Section id="bantuan" title="Pertanyaan yang sering diajukan">
-                <div className="mx-auto max-w-3xl space-y-3">
+                <div className="max-w-3xl mx-auto space-y-3">
                     {TANYA.map(([q, a]) => (
-                        <div key={q} className="rounded-xl bg-white p-4">
+                        <div key={q} className="p-4 bg-white rounded-xl">
                             <h3 className="text-sm font-semibold text-primary">{q}</h3>
                             <p className="mt-1 text-sm text-neutral">{a}</p>
                         </div>
                     ))}
                 </div>
             </Section>
-            <div className="mx-6 my-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-accent p-10 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-4 p-10 mx-6 my-10 text-white rounded-3xl bg-accent">
                 <h2 className="text-2xl font-bold">Punya keluhan layanan publik?</h2>
                 <Link href="/register" className={`${CTA} bg-white text-primary`}>Buat Pengaduan</Link>
             </div>
-            <footer className="space-y-4 bg-primary px-6 py-10 text-white">
+            <footer className="px-6 py-10 space-y-4 text-white bg-primary">
                 <Brand />
                 <p className="text-sm text-blue-100">bantuan@sipadu.example · Makassar, Sulawesi Selatan · Senin–Jumat, jam kerja</p>
-                <p className="text-xs text-blue-200">© 2026 SIPADU Pengaduan Sulsel</p>
+                <p className="text-xs text-blue-200">© 2026 SIPADU SULSEL</p>
             </footer>
         </div>
     );

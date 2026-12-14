@@ -153,6 +153,7 @@ CREATE TABLE pengaduan (
         CHECK (prioritas IN ('Rendah', 'Sedang', 'Tinggi')),
     tanggal_pengajuan TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     tanggal_diperbarui TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    tenggat DATE,
     id_pelapor INTEGER NOT NULL,
     id_kategori INTEGER NOT NULL,
     id_wilayah INTEGER NOT NULL,

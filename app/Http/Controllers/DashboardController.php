@@ -15,11 +15,13 @@ class DashboardController extends Controller
     {
         $q = $this->pengaduan->untuk($request->user());
 
-        return Inertia::render('Dashboard', [
+        $admin = $request->user()->peran === 'Admin Provinsi';
+
+        return Inertia::render($admin ? 'AdminProvinsi/Dashboard' : 'Dashboard', [
+            ...($admin ? $this->dashboard->provinsi($q) : []),
             'ringkasan' => $this->dashboard->ringkasan($q),
             'statistik' => $this->dashboard->statistik($q),
-            'terbaru' => (clone $q)->latest('tanggal_pengajuan')->limit(5)->get()
-                ->map(fn ($p) => ['id' => $p->getKey(), ...$p->only('nomor_tiket', 'judul', 'status', 'prioritas')]),
+            'terbaru' => (clone $q)->with(['instansi', 'kategori'])->latest('tanggal_pengajuan')->limit(5)->get()->map(fn ($p) => $p->ringkas()),
         ]);
     }
 

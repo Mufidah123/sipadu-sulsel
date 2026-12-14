@@ -24,7 +24,7 @@ export default function Dashboard({ ringkasan, statistik, terbaru }) {
             </div>
             <div className="grid gap-4 xl:grid-cols-3">
                 <Card title="Tren pengaduan per bulan" className="xl:col-span-2">
-                    <LineChart data={statistik['Per bulan']} />
+                    <LineChart data={statistik['Per bulan']} series={[{ key: 'jumlah', label: 'Total', warna: '#2563eb' }]} />
                 </Card>
                 <Card title="Pengaduan per OPD">
                     <DonutChart data={statistik['Per OPD']} />

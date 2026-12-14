@@ -1,14 +1,13 @@
-const UKURAN = { sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-20 w-20 text-2xl' };
+import { UserRound } from 'lucide-react';
 
-export default function Avatar({ nama = '', src, size = 'md' }) {
-    const inisial = nama.split(' ').filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase();
-    const dasar = `${UKURAN[size]} shrink-0 rounded-full`;
+const UKURAN = { md: ['h-10 w-10', 22], lg: ['h-20 w-20', 44] };
 
-    return src ? (
-        <img src={src} alt={nama} className={`${dasar} object-cover`} />
-    ) : (
-        <span aria-hidden="true" className={`${dasar} grid place-items-center bg-accent font-semibold text-white`}>
-            {inisial}
+export default function Avatar({ size = 'md' }) {
+    const [kotak, ikon] = UKURAN[size];
+
+    return (
+        <span aria-hidden="true" className={`${kotak} grid shrink-0 place-items-center rounded-full bg-secondary text-white`}>
+            <UserRound size={ikon} />
         </span>
     );
 }
