@@ -152,6 +152,8 @@ CREATE TABLE pengaduan (
         )),
     prioritas VARCHAR(20) NOT NULL DEFAULT 'Sedang'
         CHECK (prioritas IN ('Rendah', 'Sedang', 'Tinggi')),
+    progres SMALLINT NOT NULL DEFAULT 0
+        CHECK (progres BETWEEN 0 AND 100),
     tanggal_pengajuan TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     tanggal_diperbarui TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     tenggat DATE,
@@ -943,6 +945,14 @@ INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, w
 ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0020'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), LEAST(TIMESTAMP '2026-12-14 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00'));
 INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0020'), 'Pengaduan SIP-2026-0020: Menunggu Verifikasi.');
 
+
+-- Progres awal data contoh mengikuti status
+UPDATE pengaduan SET progres = CASE status
+    WHEN 'Diproses' THEN 60
+    WHEN 'Menunggu Persetujuan' THEN 100
+    WHEN 'Menunggu Konfirmasi' THEN 100
+    WHEN 'Selesai' THEN 100
+    ELSE 0 END;
 
 COMMIT;
 

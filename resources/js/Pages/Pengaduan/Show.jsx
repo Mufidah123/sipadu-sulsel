@@ -7,6 +7,7 @@ import Berkas from '../../Components/Berkas';
 import FormCard from '../../Components/FormCard';
 import FormField from '../../Components/FormField';
 import useKonfirmasi from '../../Components/Konfirmasi';
+import Peta from '../../Components/Peta';
 import Rating from '../../Components/Rating';
 import InfoTile from '../../Components/InfoTile';
 import Timeline from '../../Components/Timeline';
@@ -26,7 +27,7 @@ const LABEL = {
     konfirmasi: 'Konfirmasi selesai',
     kembalikan: 'Belum selesai, kembalikan',
     batal: 'Batalkan pengaduan',
-    kembalikan_tugas: 'Kembalikan tugas',
+    kembalikan_tugas: 'Kembalikan tugas ke Admin OPD',
 };
 
 const URAIAN = {
@@ -87,6 +88,7 @@ export default function Show({
     });
 
     const [tanya, modal] = useKonfirmasi();
+    const progres = useForm({ progres: p.progres });
 
     const proses = (nama) => {
         form.transform((data) => ({
@@ -159,22 +161,39 @@ export default function Show({
                         >
                             <div className="flex justify-between text-sm">
                                 <span className="text-neutral">Progres pekerjaan</span>
-                                <b>{PROGRES[p.status] ?? 0}%</b>
+                                <b>{p.progres}%</b>
                             </div>
 
                             <div className="my-3 h-2 rounded-full bg-slate-200">
                                 <div
                                     className="h-2 rounded-full bg-accent"
                                     style={{
-                                        width: `${PROGRES[p.status] ?? 0}%`,
+                                        width: `${p.progres}%`,
                                     }}
                                 />
                             </div>
 
+                            {p.status === 'Diproses' && (
+                                <div className="mb-4 flex items-center gap-3">
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="99"
+                                        step="5"
+                                        aria-label="Persentase progres"
+                                        value={progres.data.progres}
+                                        onChange={(e) => progres.setData('progres', Number(e.target.value))}
+                                        className="flex-1 accent-accent"
+                                    />
+                                    <Button type="button" variant="outline" disabled={progres.processing} onClick={() => progres.patch(`${url}/progres`, { preserveScroll: true })}>
+                                        Simpan progres
+                                    </Button>
+                                </div>
+                            )}
                             <p className="mb-3 text-sm text-neutral">
-                                Simpan progres lewat form catatan penanganan di bawah,
-                                lalu ajukan penyelesaian.
+                                Catatan penanganan ditulis pada form di bawah, lalu ajukan penyelesaian.
                             </p>
+                            {aksi.includes('kembalikan_tugas') && catatan}
 
                             {form.errors.catatan && (
                                 <p role="alert" className="mb-3 text-sm text-danger">
@@ -182,7 +201,7 @@ export default function Show({
                                 </p>
                             )}
 
-                            {tombol(['proses', 'laporkan'])}
+                            {tombol(['proses', 'laporkan', 'kembalikan_tugas'])}
                         </Card>
                     )}
 
@@ -278,6 +297,13 @@ export default function Show({
                             </Bagian>
                         </div>
                     </Card>
+
+                    {/* LOKASI DI PETA */}
+                    {p.lintang && (
+                        <Card title="Lokasi di Peta">
+                            <Peta titik={[{ lintang: p.lintang, bujur: p.bujur }]} />
+                        </Card>
+                    )}
 
                     {/* UNGGAH LAMPIRAN */}
                     {user.peran !== 'Pimpinan' && (

@@ -199,6 +199,14 @@ class PengaduanService
             }
 
             $p->status = self::AKSI[$aksi][2];
+
+            // progres pekerjaan mengikuti tahap penanganan
+            $p->progres = match ($aksi) {
+                'proses' => max($p->progres, 10),
+                'laporkan', 'setujui' => 100,
+                'perbaiki', 'kembalikan' => 80,
+                default => $p->progres,
+            };
             $p->tanggal_diperbarui = now();
             $p->save();
 
@@ -262,6 +270,7 @@ class PengaduanService
             $p->status = $lama === 'Ditolak'
                 ? 'Menunggu Verifikasi'
                 : 'Diproses';
+            $p->progres = $p->status === 'Diproses' ? 80 : 0;
 
             $p->tanggal_diperbarui = now();
             $p->save();

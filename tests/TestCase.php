@@ -3,33 +3,37 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 abstract class TestCase extends BaseTestCase
 {
+    private static bool $skemaSiap = false;
+
+    /**
+     * Skema dan data contoh dimuat dari file SQL proyek, sekali per proses tes.
+     * Hanya berjalan pada database yang namanya berakhiran "_test".
+     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        if (
-            app()->environment('testing') &&
-            config('database.default') === 'sqlite' &&
-            !Schema::hasTable('pengguna')
-        ) {
-            Schema::create('pengguna', function (Blueprint $table) {
-                $table->increments('id_pengguna');
-                $table->string('nama', 100);
-                $table->string('email', 100)->unique();
-                $table->char('nik', 16)->nullable()->unique();
-                $table->string('telepon', 20)->nullable();
-                $table->text('kata_sandi_hash');
-                $table->string('peran', 30);
-                $table->unsignedInteger('id_instansi')->nullable();
-                $table->boolean('status_aktif')->default(true);
-                $table->timestamp('dibuat_pada')->useCurrent();
-                $table->timestamp('diperbarui_pada')->useCurrent();
-            });
+        if (self::$skemaSiap) {
+            return;
         }
+
+        $nama = (string) config('database.connections.'.config('database.default').'.database');
+        if (! str_ends_with($nama, '_test')) {
+            $this->fail("Tes hanya boleh memakai database berakhiran _test, bukan '$nama'. Atur DB_DATABASE di .env.testing.");
+        }
+
+        // Dimuat lewat koneksi terpisah: transaksi tes sudah terbuka di koneksi utama,
+        // sedangkan file SQL punya BEGIN/COMMIT sendiri.
+        $skema = DB::connectUsing('skema_tes', config('database.connections.'.config('database.default')), true);
+
+        if (! $skema->getSchemaBuilder()->hasTable('pengguna')) {
+            $skema->unprepared(file_get_contents(glob(base_path('database/*.sql'))[0]));
+        }
+
+        self::$skemaSiap = true;
     }
 }

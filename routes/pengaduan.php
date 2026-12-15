@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::controller(\App\Http\Controllers\InteraksiController::class)->group(function () {
         Route::post('/pengaduan/{id}/tanggapan', 'tanggapan')->whereNumber('id');
         Route::patch('/pengaduan/{id}/prioritas', 'prioritas')->whereNumber('id');
+        Route::patch('/pengaduan/{id}/progres', 'progres')->whereNumber('id');
         Route::post('/pengaduan/{id}/lampiran', 'lampiran')->whereNumber('id');
         Route::post('/pengaduan/{id}/umpan-balik', 'umpanBalik')->whereNumber('id');
         Route::get('/lampiran/{id}', 'unduh')->whereNumber('id');

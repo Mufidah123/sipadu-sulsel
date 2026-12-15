@@ -170,6 +170,7 @@ class PengaduanController extends Controller
                     'alamat_lokasi',
                     'status',
                     'prioritas',
+                    'progres',
                     'lintang',
                     'bujur',
                     'id_kategori'

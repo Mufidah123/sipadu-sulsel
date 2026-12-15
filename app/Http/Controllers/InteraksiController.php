@@ -94,6 +94,19 @@ class InteraksiController extends Controller
         return back();
     }
 
+    /** Petugas memperbarui persentase progres selama pengaduan berstatus Diproses. */
+    public function progres(Request $request, int $id)
+    {
+        abort_unless($request->user()->peran === 'Petugas', 403);
+        $p = $this->pengaduan($request, $id);
+        abort_unless($p->status === 'Diproses', 403);
+
+        $p->forceFill($request->validate(['progres' => 'required|integer|between:0,99']))->save();
+        \App\Support\Log::catat($request->user()->getKey(), "Progres {$p->progres}%", $p->nomor_tiket);
+
+        return back();
+    }
+
     public function umpanBalik(Request $request, int $id)
     {
         $p = $this->pengaduan($request, $id);

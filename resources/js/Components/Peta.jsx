@@ -24,6 +24,8 @@ export default function Peta({ titik = [], onPilih }) {
                 m.bindPopup(a);
             }
         });
-    }, [titik]);
+        // satu titik (detail pengaduan atau pilihan pengguna): arahkan peta ke sana
+        if (titik.length === 1) peta.current.setView([titik[0].lintang, titik[0].bujur], Math.max(peta.current.getZoom(), 14));
+    }, [JSON.stringify(titik)]);
     return <div ref={el} className="relative z-0 h-80 w-full rounded-lg" />;
 }

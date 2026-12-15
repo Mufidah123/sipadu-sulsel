@@ -47,7 +47,6 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'kata_sandi_hash' => 'hashed',
             'status_aktif' => 'boolean',
         ];
