@@ -2,13 +2,14 @@ import { useForm } from '@inertiajs/react';
 import Button from './Button';
 import Card from './Card';
 import FormField from './FormField';
+import useKonfirmasi from './Konfirmasi';
 
-export default function FormCard({ title, url, method = 'post', fields, initial = {}, submit = 'Simpan' }) {
+export default function FormCard({ title, url, method = 'post', fields, initial = {}, submit = 'Simpan', konfirmasi }) {
     const form = useForm(Object.fromEntries(fields.map((f) => [f.name, initial[f.name] ?? ''])));
 
-    const kirim = (e) => {
-        e.preventDefault();
-        const elemen = e.currentTarget;
+    const [tanya, modal] = useKonfirmasi();
+
+    const proses = (elemen) => {
         form[method](url, {
             preserveScroll: true,
             onSuccess: () => {
@@ -19,6 +20,12 @@ export default function FormCard({ title, url, method = 'post', fields, initial 
         });
     };
 
+    const kirim = (e) => {
+        e.preventDefault();
+        const elemen = e.currentTarget;
+        konfirmasi ? tanya({ ...konfirmasi, aksi: () => proses(elemen) }) : proses(elemen);
+    };
+
     return (
         <Card title={title}>
             <form onSubmit={kirim} className="space-y-3">
@@ -26,6 +33,7 @@ export default function FormCard({ title, url, method = 'post', fields, initial 
                 <Button disabled={form.processing}>{submit}</Button>
                 {form.recentlySuccessful && <span className="ml-3 text-sm text-accent">Tersimpan.</span>}
             </form>
+            {modal}
         </Card>
     );
 }

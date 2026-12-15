@@ -5,6 +5,7 @@ import Button from './Button';
 import Card from './Card';
 import DataTable from './DataTable';
 import FormField from './FormField';
+import useKonfirmasi from './Konfirmasi';
 
 /** Halaman tambah, ubah, dan hapus yang dipakai OPD, Akun, dan Kategori. */
 export default function MasterData({ title, url, fields, columns, rows, toggle, subtitle, nama }) {
@@ -12,6 +13,7 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
     const form = useForm(kosong);
     const [ubah, setUbah] = useState(null);
     const { errors } = usePage().props;
+    const [tanya, modal] = useKonfirmasi();
 
     const selesai = () => {
         setUbah(null);
@@ -22,7 +24,9 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
     const simpan = (e) => {
         e.preventDefault();
         const opsi = { preserveScroll: true, onSuccess: selesai };
-        ubah ? form.put(`${url}/${ubah}`, opsi) : form.post(url, opsi);
+        if (!ubah) return form.post(url, opsi);
+
+        tanya({ judul: 'Simpan perubahan?', pesan: `Data ${nama} akan diperbarui.`, aksi: () => form.put(`${url}/${ubah}`, opsi) });
     };
 
     const edit = (row) => {
@@ -32,7 +36,20 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const hapus = (row) => window.confirm(`Hapus ${row.nama}?`) && router.delete(`${url}/${row.id}`, { preserveScroll: true });
+    const hapus = (row) => tanya({
+        judul: `Hapus ${nama}?`,
+        pesan: `${row.nama} akan dihapus permanen.`,
+        tombol: 'Hapus',
+        bahaya: true,
+        aksi: () => router.delete(`${url}/${row.id}`, { preserveScroll: true }),
+    });
+
+    const ubahStatus = (row) => tanya({
+        judul: row.status_aktif ? 'Nonaktifkan data?' : 'Aktifkan data?',
+        pesan: `Status ${row.nama} akan diubah.`,
+        bahaya: row.status_aktif,
+        aksi: () => router.patch(`${url}/${row.id}`, {}, { preserveScroll: true }),
+    });
 
     const aksi = {
         key: 'aksi',
@@ -54,7 +71,7 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
                 type="button"
                 title="Klik untuk mengubah status"
                 className={`cursor-pointer rounded-full border px-3 py-0.5 text-xs font-semibold transition duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${row.status_aktif ? 'border-accent text-accent hover:bg-teal-50' : 'border-neutral text-neutral hover:bg-slate-100'}`}
-                onClick={() => router.patch(`${url}/${row.id}`, {}, { preserveScroll: true })}
+                onClick={() => ubahStatus(row)}
             >
                 {row.status_aktif ? 'Aktif' : 'Nonaktif'}
             </button>
@@ -78,6 +95,7 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
                     </form>
                 </Card>
             </div>
+            {modal}
         </AppLayout>
     );
 }

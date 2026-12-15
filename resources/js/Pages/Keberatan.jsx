@@ -20,6 +20,7 @@ export default function Keberatan({ keberatan, pilihan, lampiran }) {
                     title="Ajukan keberatan"
                     url="/keberatan"
                     submit="Kirim keberatan"
+                    konfirmasi={{ judul: 'Kirim keberatan?', pesan: 'Keberatan hanya bisa diajukan satu kali.' }}
                     fields={[{ name: 'id_pengaduan', label: 'Pengaduan', options: pilihan }, { name: 'alasan', label: 'Alasan', type: 'textarea' }, { name: 'berkas', label: 'Lampiran (opsional)', type: 'file' }]}
                 />
             )}
@@ -28,7 +29,7 @@ export default function Keberatan({ keberatan, pilihan, lampiran }) {
                     <p className="text-sm text-slate-700">{k.alasan}</p>
                     <Berkas items={lampiran.filter((l) => l.id_keberatan === k.id)} />
                     {k.tanggapan && <p className="mt-2 text-sm text-slate-500">Tanggapan: {k.tanggapan}</p>}
-                    {admin && k.status === 'Diajukan' && <FormCard url={`/keberatan/${k.id}`} method="patch" fields={PUTUSAN} />}
+                    {admin && k.status === 'Diajukan' && <FormCard url={`/keberatan/${k.id}`} method="patch" fields={PUTUSAN} konfirmasi={{ judul: 'Simpan keputusan?', pesan: 'Keputusan tidak bisa diubah lagi.' }} />}
                 </Card>
             ))}
             {keberatan.length === 0 && <p className="text-sm text-slate-500">Belum ada keberatan.</p>}

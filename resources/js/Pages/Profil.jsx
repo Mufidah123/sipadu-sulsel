@@ -14,8 +14,8 @@ export default function Profil({ profil }) {
         <AppLayout title="Profil Saya" subtitle={`${profil.email} (${profil.peran})`}>
             <Avatar nama={profil.nama} size="lg" />
             <div className="grid items-start gap-4 lg:grid-cols-2">
-                <FormCard title="Data diri" url="/profil" method="patch" fields={DATA} initial={profil} />
-                <FormCard title="Ganti kata sandi" url="/profil/sandi" method="put" fields={SANDI} />
+                <FormCard title="Data diri" url="/profil" method="patch" fields={DATA} initial={profil} konfirmasi={{ judul: 'Simpan data diri?', pesan: 'Data profil Anda akan diperbarui.' }} />
+                <FormCard title="Ganti kata sandi" url="/profil/sandi" method="put" fields={SANDI} konfirmasi={{ judul: 'Ganti kata sandi?', pesan: 'Gunakan kata sandi baru saat masuk berikutnya.' }} />
             </div>
         </AppLayout>
     );

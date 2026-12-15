@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { FileText, Lock, Search } from 'lucide-react';
+import { ArrowLeft, FileText, Lock, Search } from 'lucide-react';
 import Brand from '../Components/Brand';
 
 const FITUR = [
@@ -30,7 +30,11 @@ export default function AuthLayout({ title, subtitle, url, children }) {
                     </ul>
                 </div>
             </aside>
-            <main className="grid place-items-center p-4">
+            <main className="flex flex-col items-center justify-center gap-3 p-4">
+                {/* panel kiri tersembunyi di layar kecil, jadi sediakan jalan kembali */}
+                <Link href="/" className="flex items-center gap-2 self-start rounded-xl bg-white px-4 py-2 text-sm font-semibold text-primary shadow-sm active:scale-95 lg:hidden">
+                    <ArrowLeft size={16} /> Kembali ke beranda
+                </Link>
                 <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-lg sm:p-12">
                     <h1 className="text-3xl font-bold text-primary">{title}</h1>
                     <p className="mt-1 text-sm text-slate-500">{subtitle}</p>

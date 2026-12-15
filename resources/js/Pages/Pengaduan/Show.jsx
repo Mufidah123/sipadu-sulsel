@@ -5,6 +5,7 @@ import Card from '../../Components/Card';
 import Berkas from '../../Components/Berkas';
 import FormCard from '../../Components/FormCard';
 import FormField from '../../Components/FormField';
+import useKonfirmasi from '../../Components/Konfirmasi';
 import Rating from '../../Components/Rating';
 import InfoTile from '../../Components/InfoTile';
 import Timeline from '../../Components/Timeline';
@@ -30,10 +31,19 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
     const url = `/pengaduan/${p.id}`;
     const form = useForm({ catatan: '', id_instansi: '', id_petugas: '', tenggat: '' });
 
-    const jalankan = (nama) => {
+    const [tanya, modal] = useKonfirmasi();
+
+    const proses = (nama) => {
         form.transform((data) => ({ ...data, aksi: nama }));
         form.post(`/pengaduan/${p.id}/aksi`, { onSuccess: () => form.reset() });
     };
+
+    const jalankan = (nama) => tanya({
+        judul: `${LABEL[nama]}?`,
+        pesan: `Status atau penanganan pengaduan ${p.nomor_tiket} akan diubah.`,
+        bahaya: nama === 'tolak',
+        aksi: () => proses(nama),
+    });
 
     return (
         <AppLayout
@@ -107,6 +117,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     url={`${url}/prioritas`}
                     method="patch"
                     initial={p}
+                    konfirmasi={{ judul: 'Ubah prioritas?', pesan: 'Prioritas pengaduan akan diperbarui.' }}
                     fields={[{ name: 'prioritas', label: 'Tingkat prioritas', options: ['Rendah', 'Sedang', 'Tinggi'].map((v) => [v, v]) }]}
                 />
             )}
@@ -134,6 +145,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
             )}
             </div>
             </div>
+            {modal}
         </AppLayout>
     );
 }
