@@ -10,7 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 class InteraksiController extends Controller
 {
-    public const ATURAN_BERKAS = 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048';
+    /** Foto maks. 5 MB, PDF maks. 10 MB (BR-08). */
+    public static function aturanBerkas(string $awal = 'nullable'): array
+    {
+        return [$awal, 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240', function ($attr, $file, $fail) {
+            if ($file->getMimeType() !== 'application/pdf' && $file->getSize() > 5 * 1024 * 1024) {
+                $fail('Ukuran foto maksimal 5 MB.');
+            }
+        }];
+    }
 
     public function __construct(private PengaduanService $service) {}
 
@@ -29,7 +37,7 @@ class InteraksiController extends Controller
     {
         abort_if($request->user()->peran === 'Pimpinan', 403);
         $this->pengaduan($request, $id);
-        $request->validate(['berkas' => 'required|'.self::ATURAN_BERKAS]);
+        $request->validate(['berkas' => self::aturanBerkas('required')]);
         self::simpanBerkas($request->file('berkas'), $id);
 
         return back();
@@ -56,7 +64,7 @@ class InteraksiController extends Controller
     {
         abort_if($request->user()->peran === 'Pimpinan', 403);
         $this->pengaduan($request, $id);
-        $data = $request->validate(['isi' => 'required|string|max:2000', 'jenis' => 'nullable|in:Publik,Internal', 'berkas' => self::ATURAN_BERKAS]);
+        $data = $request->validate(['isi' => 'required|string|max:2000', 'jenis' => 'nullable|in:Publik,Internal', 'berkas' => self::aturanBerkas()]);
         unset($data['berkas']);
 
         if ($request->user()->peran === 'Masyarakat' || empty($data['jenis'])) {
@@ -64,6 +72,10 @@ class InteraksiController extends Controller
         }
 
         $idTanggapan = DB::table('tanggapan')->insertGetId($data + ['id_pengaduan' => $id, 'id_penulis' => $request->user()->getKey()], 'id_tanggapan');
+
+        if ($data['jenis'] === 'Publik' && $request->user()->peran !== 'Masyarakat') {
+            $this->service->beriTahuPelapor($this->pengaduan($request, $id));
+        }
 
         if ($request->hasFile('berkas')) {
             self::simpanBerkas($request->file('berkas'), $idTanggapan, 'id_tanggapan');

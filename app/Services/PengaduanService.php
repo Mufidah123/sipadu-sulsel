@@ -19,6 +19,8 @@ class PengaduanService
         'proses' => ['Petugas', ['Didistribusikan'], 'Diproses'],
         'laporkan' => ['Petugas', ['Diproses'], 'Menunggu Konfirmasi'],
         'kembalikan' => ['Masyarakat', ['Menunggu Konfirmasi'], 'Diproses'],
+        'batal' => ['Masyarakat', ['Menunggu Verifikasi'], 'Dibatalkan'],
+        'kembalikan_tugas' => ['Petugas', ['Didistribusikan'], 'Diverifikasi'],
         'konfirmasi' => ['Masyarakat', ['Menunggu Konfirmasi'], 'Selesai'],
     ];
 
@@ -46,13 +48,21 @@ class PengaduanService
     public function buat(User $user, array $data): Pengaduan
     {
         return DB::transaction(function () use ($user, $data) {
+            DB::statement('SELECT pg_advisory_xact_lock(1001)');
+            $awal = 'PGD-'.date('Ymd').'-';
+            $urut = (int) substr((string) Pengaduan::where('nomor_tiket', 'like', $awal.'%')->max('nomor_tiket'), -4) + 1;
             $p = Pengaduan::create($data + [
-                'nomor_tiket' => 'SIP-'.date('Y').'-'.Str::upper(Str::random(6)),
+                'nomor_tiket' => $awal.sprintf('%04d', $urut),
                 'status' => 'Menunggu Verifikasi',
                 'id_pelapor' => $user->getKey(),
                 'id_instansi' => DB::table('kategori_instansi')->where('id_kategori', $data['id_kategori'])->value('id_instansi'),
             ]);
             $this->catat($p, $user, null, 'Pengaduan dibuat.');
+
+            foreach (User::where('status_aktif', true)->where(fn ($q) => $q->where('peran', 'Admin Provinsi')
+                ->orWhere(fn ($w) => $w->where('peran', 'Admin Instansi')->where('id_instansi', $p->id_instansi)))->get() as $admin) {
+                $this->beriTahu($admin->getKey(), $p, "Pengaduan baru {$p->nomor_tiket}.");
+            }
 
             return $p;
         });
@@ -77,6 +87,13 @@ class PengaduanService
                 $this->beriTahu($data['id_petugas'], $p, "Anda ditugaskan menangani {$p->nomor_tiket}.");
             }
 
+            if ($aksi === 'kembalikan_tugas') {
+                DB::table('penugasan')->where('id_pengaduan', $p->getKey())->update(['status_aktif' => false]);
+            }
+            if ($aksi === 'laporkan' && ! empty($data['catatan'])) {
+                DB::table('tanggapan')->insert(['id_pengaduan' => $p->getKey(), 'id_penulis' => $user->getKey(), 'isi' => $data['catatan'], 'jenis' => 'Publik']);
+            }
+
             $p->status = self::AKSI[$aksi][2];
             $p->tanggal_diperbarui = now();
             $p->save();
@@ -86,8 +103,14 @@ class PengaduanService
         });
     }
 
+    public function beriTahuPelapor(Pengaduan $p): void
+    {
+        $this->beriTahu($p->id_pelapor, $p, "Ada tanggapan baru pada {$p->nomor_tiket}.");
+    }
+
     private function catat(Pengaduan $p, User $user, ?string $lama, ?string $catatan): void
     {
+        \App\Support\Log::catat($user->getKey(), 'Status '.$p->status, $p->nomor_tiket);
         DB::table('riwayat_status')->insert([
             'id_pengaduan' => $p->getKey(),
             'status_lama' => $lama,

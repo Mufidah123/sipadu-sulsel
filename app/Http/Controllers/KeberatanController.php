@@ -37,7 +37,7 @@ class KeberatanController extends Controller
     public function store(Request $request, PengaduanService $service)
     {
         abort_unless($request->user()->peran === 'Masyarakat', 403);
-        $data = $request->validate(['id_pengaduan' => 'required|integer', 'alasan' => 'required|string|max:2000', 'berkas' => InteraksiController::ATURAN_BERKAS]);
+        $data = $request->validate(['id_pengaduan' => 'required|integer', 'alasan' => 'required|string|max:2000', 'berkas' => InteraksiController::aturanBerkas()]);
         unset($data['berkas']);
         $id = DB::transaction(function () use ($request, $service, $data) {
             // baris dikunci agar klik ganda tidak membuat dua keberatan

@@ -1,4 +1,4 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { useForm, usePage, router } from '@inertiajs/react';
 import { CalendarClock, Clock, FileText, MapPin, UserRound } from 'lucide-react';
 import Button from '../../Components/Button';
 import Card from '../../Components/Card';
@@ -14,7 +14,7 @@ import AppLayout from '../../Layouts/AppLayout';
 
 const LABEL = {
     distribusi: 'Teruskan ke OPD', verifikasi: 'Verifikasi', tolak: 'Tolak', tugaskan: 'Tugaskan petugas',
-    proses: 'Mulai proses', laporkan: 'Laporkan selesai', konfirmasi: 'Konfirmasi selesai', kembalikan: 'Belum selesai, kembalikan',
+    proses: 'Mulai proses', laporkan: 'Laporkan selesai', konfirmasi: 'Konfirmasi selesai', kembalikan: 'Belum selesai, kembalikan', batal: 'Batalkan pengaduan', kembalikan_tugas: 'Kembalikan tugas',
 };
 
 function Bagian({ judul, children }) {
@@ -26,7 +26,7 @@ function Bagian({ judul, children }) {
     );
 }
 
-export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, lampiranTanggapan, tanggapan, umpanBalik }) {
+export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, lampiranTanggapan, tanggapan, umpanBalik, daftarKategori }) {
     const { user } = usePage().props.auth;
     const url = `/pengaduan/${p.id}`;
     const form = useForm({ catatan: '', id_instansi: '', id_petugas: '', tenggat: '' });
@@ -130,13 +130,21 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     <p className="mt-2 text-sm">{umpanBalik.komentar}</p>
                 </Card>
             ) : user.peran === 'Masyarakat' && p.status === 'Selesai' && <Rating.Form url={`${url}/umpan-balik`} />}
+            {['Admin Provinsi', 'Admin Instansi'].includes(user.peran) && p.status === 'Menunggu Verifikasi' && (
+                <label className="block text-sm">Koreksi kategori{' '}
+                    <select defaultValue={p.id_kategori} className="rounded-lg border-slate-300"
+                        onChange={(e) => router.patch(`${url}/kategori`, { id_kategori: e.target.value })}>
+                        {daftarKategori.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                    </select>
+                </label>
+            )}
             {aksi.length > 0 && (
                 <Card title="Tindak lanjut">
                     <div className="space-y-3">
                         {aksi.includes('distribusi') && <FormField name="id_instansi" label="OPD tujuan" options={instansi} form={form} />}
                         {aksi.includes('tugaskan') && <FormField name="id_petugas" label="Petugas" options={petugas} form={form} />}
                         {aksi.includes('tugaskan') && <FormField name="tenggat" label="Tenggat penyelesaian" type="date" form={form} />}
-                        <FormField name="catatan" label="Catatan (wajib jika dikembalikan)" type="textarea" form={form} />
+                        <FormField name="catatan" label="Catatan (wajib untuk tolak atau kembalikan)" type="textarea" form={form} />
                         <div className="flex flex-wrap gap-2">
                             {aksi.map((a) => <Button key={a} type="button" disabled={form.processing} onClick={() => jalankan(a)}>{LABEL[a]}</Button>)}
                         </div>

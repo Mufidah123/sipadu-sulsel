@@ -13,6 +13,7 @@ Route::middleware('auth')->group(function () {
     Route::controller(PengaduanController::class)->prefix('pengaduan')->group(function () {
         Route::get('/', 'index');
         Route::get('/buat', 'create');
+        Route::patch('/{id}/kategori', 'kategori')->whereNumber('id');
         Route::post('/', 'store');
         Route::get('/{id}', 'show')->whereNumber('id');
         Route::post('/{id}/aksi', 'aksi')->whereNumber('id');
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengaduan/{id}/umpan-balik', 'umpanBalik')->whereNumber('id');
         Route::get('/lampiran/{id}', 'unduh')->whereNumber('id');
     });
+    Route::get('/peta', [PengaduanController::class, 'peta']);
     Route::get('/notifikasi', [ReferensiController::class, 'notifikasi']);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

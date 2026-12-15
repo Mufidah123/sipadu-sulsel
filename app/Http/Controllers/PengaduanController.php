@@ -64,7 +64,9 @@ class PengaduanController extends Controller
             'alamat_lokasi' => 'nullable|string|max:255',
             'id_kategori' => 'required|exists:kategori,id_kategori',
             'id_wilayah' => 'required|exists:wilayah,id_wilayah',
-            'berkas' => InteraksiController::ATURAN_BERKAS,
+            'berkas' => InteraksiController::aturanBerkas(),
+            'lintang' => 'nullable|required_with:bujur|numeric|between:-7.9,-1.8',
+            'bujur' => 'nullable|required_with:lintang|numeric|between:116.9,122.0',
         ]);
         $p = $this->service->buat($request->user(), collect($data)->except('berkas')->all());
 
@@ -83,7 +85,7 @@ class PengaduanController extends Controller
         return Inertia::render('Pengaduan/Show', [
             'pengaduan' => [
                 'id' => $p->getKey(),
-                ...$p->only('nomor_tiket', 'judul', 'uraian', 'alamat_lokasi', 'status', 'prioritas'),
+                ...$p->only('nomor_tiket', 'judul', 'uraian', 'alamat_lokasi', 'status', 'prioritas', 'lintang', 'bujur', 'id_kategori'),
                 'kategori' => $p->kategori?->nama,
                 'tenggat' => $p->tenggat?->translatedFormat('d M Y'),
                 'terlambat' => $p->terlambat(),
@@ -91,6 +93,7 @@ class PengaduanController extends Controller
                 'wilayah' => DB::table('wilayah')->where('id_wilayah', $p->id_wilayah)->value('nama'),
                 'tanggal' => $p->tanggal_pengajuan->translatedFormat('d M Y'),
             ],
+            'daftarKategori' => Kategori::where('status_aktif', true)->get()->map(fn ($k) => [$k->getKey(), $k->nama]),
             'riwayat' => DB::table('riwayat_status')->where('id_pengaduan', $id)->orderBy('id_riwayat')->get(),
             'aksi' => $this->service->aksiTersedia($user, $p),
             'lampiran' => DB::table('lampiran')->where('id_pengaduan', $id)->get(['id_lampiran', 'nama_berkas']),
@@ -107,6 +110,33 @@ class PengaduanController extends Controller
         ]);
     }
 
+    public function kategori(Request $request, int $id)
+    {
+        $user = $request->user();
+        abort_unless(in_array($user->peran, ['Admin Provinsi', 'Admin Instansi']), 403);
+        $p = $this->service->untuk($user)->findOrFail($id);
+        abort_unless($p->status === 'Menunggu Verifikasi', 403);
+        $p->update($request->validate(['id_kategori' => 'required|exists:kategori,id_kategori,status_aktif,true']));
+        \App\Support\Log::catat($user->getKey(), 'Koreksi kategori', $p->nomor_tiket);
+
+        return back();
+    }
+
+    public function peta(Request $request)
+    {
+        abort_unless(in_array($request->user()->peran, ['Admin Provinsi', 'Admin Instansi', 'Pimpinan']), 403);
+        $f = $request->validate(['status' => 'nullable|string', 'kategori' => 'nullable|integer']);
+
+        return Inertia::render('Peta', [
+            'filter' => (object) $f,
+            'kategori' => Kategori::orderBy('nama')->get()->map(fn ($k) => [$k->getKey(), $k->nama]),
+            'titik' => $this->service->untuk($request->user())->whereNotNull('lintang')
+                ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+                ->when($f['kategori'] ?? null, fn ($q, $v) => $q->where('id_kategori', $v))
+                ->get(['id_pengaduan as id', 'nomor_tiket', 'judul', 'status', 'lintang', 'bujur']),
+        ]);
+    }
+
     public function aksi(Request $request, int $id)
     {
         $user = $request->user();
@@ -114,8 +144,17 @@ class PengaduanController extends Controller
         $aksi = $request->input('aksi');
         abort_unless(in_array($aksi, $this->service->aksiTersedia($user, $p), true), 403);
 
+        if ($aksi === 'laporkan' && ! $request->filled('catatan')) {
+            $mulai = DB::table('riwayat_status')->where('id_pengaduan', $id)->where('status_baru', 'Diproses')->max('waktu');
+            $ada = DB::table('tanggapan')->where('id_pengaduan', $id)->where('id_penulis', $user->getKey())
+                ->where('jenis', 'Publik')->where('waktu', '>=', $mulai)->exists();
+            if (! $ada) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['catatan' => 'Tulis tanggapan penyelesaian terlebih dahulu.']);
+            }
+        }
+
         $this->service->jalankan($user, $p, $aksi, $request->validate([
-            'catatan' => ($aksi === 'kembalikan' ? 'required' : 'nullable').'|string|max:1000',
+            'catatan' => (in_array($aksi, ['tolak', 'kembalikan', 'kembalikan_tugas']) ? 'required' : 'nullable').'|string|max:1000',
             'id_instansi' => $aksi === 'distribusi' ? 'required|exists:instansi,id_instansi' : 'exclude',
             'tenggat' => $aksi === 'tugaskan' ? 'required|date|after_or_equal:today' : 'exclude',
             'id_petugas' => $aksi === 'tugaskan'

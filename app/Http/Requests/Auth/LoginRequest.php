@@ -52,7 +52,7 @@ class LoginRequest extends FormRequest
             'password' => $this->input('password'),
             'status_aktif' => true,
         ])) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), 900);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -60,6 +60,7 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        \App\Support\Log::catat(Auth::id(), 'Login', 'Sesi');
     }
 
     /**

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 
 createInertiaApp({
-    resolve: (name) => {
+    resolve: name => {
         const pages = import.meta.glob('./Pages/**/*.jsx', { eager: true });
         return pages[`./Pages/${name}.jsx`];
     },
