@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {
-    private const PROSES = ['Diverifikasi', 'Didistribusikan', 'Diproses', 'Menunggu Konfirmasi'];
+    private const PROSES = ['Diverifikasi', 'Didistribusikan', 'Diproses', 'Menunggu Persetujuan', 'Menunggu Konfirmasi'];
 
     public function ringkasan($q): array
     {
@@ -57,8 +57,11 @@ class DashboardService
 
         $selesai = (clone $kinerja)->where('status', 'Selesai')->whereNotNull('tenggat');
         $jumlah = (clone $selesai)->count();
-        $tepat = (clone $selesai)->whereRaw("(SELECT MAX(waktu) FROM riwayat_status r
-            WHERE r.id_pengaduan = pengaduan.id_pengaduan AND r.status_baru = 'Menunggu Konfirmasi')::date <= tenggat")->count();
+        // waktu petugas mengajukan penyelesaian; data lama belum punya tahap persetujuan
+        $tepat = (clone $selesai)->whereRaw("(SELECT COALESCE(
+                MAX(waktu) FILTER (WHERE r.status_baru = 'Menunggu Persetujuan'),
+                MAX(waktu) FILTER (WHERE r.status_baru = 'Menunggu Konfirmasi'))
+            FROM riwayat_status r WHERE r.id_pengaduan = pengaduan.id_pengaduan)::date <= tenggat")->count();
 
         $total = (clone $kinerja)->count();
 

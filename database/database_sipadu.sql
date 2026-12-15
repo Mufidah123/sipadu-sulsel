@@ -144,6 +144,7 @@ CREATE TABLE pengaduan (
             'Diverifikasi',
             'Didistribusikan',
             'Diproses',
+            'Menunggu Persetujuan',
             'Menunggu Konfirmasi',
             'Selesai',
             'Ditolak',

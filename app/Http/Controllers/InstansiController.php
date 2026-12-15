@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Instansi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class InstansiController extends Controller
@@ -52,6 +53,10 @@ class InstansiController extends Controller
     public function destroy(Request $request, Instansi $instansi)
     {
         $this->khususAdmin($request);
+
+        if (DB::table('pengaduan')->where('id_instansi', $instansi->getKey())->exists()) {
+            return back()->withErrors(['hapus' => 'OPD ini sudah punya pengaduan, nonaktifkan saja.']);
+        }
 
         return $this->hapus($instansi);
     }

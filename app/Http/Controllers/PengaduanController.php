@@ -13,14 +13,20 @@ use Inertia\Inertia;
 class PengaduanController extends Controller
 {
     private const KELOMPOK = [
-        'Diproses' => ['Diverifikasi', 'Didistribusikan', 'Diproses'],
+        'Diproses' => ['Diverifikasi', 'Didistribusikan', 'Diproses', 'Menunggu Persetujuan'],
         'Menunggu' => ['Menunggu Verifikasi', 'Menunggu Konfirmasi'],
         'Selesai' => ['Selesai'],
     ];
 
     public function __construct(private PengaduanService $service) {}
 
-    public function index(Request $request)
+    /** Tampilan siap pakai untuk menu sidebar: pengaduan berjalan dan riwayat selesai. */
+    private const TAMPIL = [
+        'diproses' => ['Diverifikasi', 'Didistribusikan', 'Diproses', 'Menunggu Persetujuan', 'Menunggu Konfirmasi'],
+        'riwayat' => ['Selesai', 'Ditolak', 'Dibatalkan'],
+    ];
+
+    public function index(Request $request, ?string $tampil = null)
     {
         $cari = $request->string('cari')->toString();
 
@@ -29,10 +35,12 @@ class PengaduanController extends Controller
         $request->validate(['dari' => 'nullable|date', 'sampai' => 'nullable|date']);
 
         return Inertia::render('Pengaduan/Index', [
+            'tampil' => $tampil,
             'filter' => (object) $filter,
-            'tab' => collect(['Semua' => (clone $dasar)->count()])
+            'tab' => $tampil ? [] : collect(['Semua' => (clone $dasar)->count()])
                 ->merge(collect(self::KELOMPOK)->map(fn ($status) => (clone $dasar)->whereIn('status', $status)->count())),
             'pengaduan' => (clone $dasar)->with('instansi')
+                ->when(self::TAMPIL[$tampil] ?? null, fn ($q, $v) => $q->whereIn('status', $v))
                 ->when(self::KELOMPOK[$filter['kelompok'] ?? ''] ?? null, fn ($q, $v) => $q->whereIn('status', $v))
                 ->when($cari, fn ($q) => $q->where(fn ($w) => $w->where('nomor_tiket', 'ilike', "%$cari%")->orWhere('judul', 'ilike', "%$cari%")))
                 
@@ -62,7 +70,7 @@ class PengaduanController extends Controller
             'judul' => 'required|string|max:200',
             'uraian' => 'required|string',
             'alamat_lokasi' => 'nullable|string|max:255',
-            'id_kategori' => 'required|exists:kategori,id_kategori',
+            'id_kategori' => 'required|exists:kategori,id_kategori,status_aktif,true',
             'id_wilayah' => 'required|exists:wilayah,id_wilayah',
             'berkas' => InteraksiController::ATURAN_BERKAS,
         ]);
@@ -93,9 +101,15 @@ class PengaduanController extends Controller
             ],
             'riwayat' => DB::table('riwayat_status')->where('id_pengaduan', $id)->orderBy('id_riwayat')->get(),
             'aksi' => $this->service->aksiTersedia($user, $p),
+            'penugasan' => DB::table('penugasan')
+                ->join('pengguna as petugas', 'petugas.id_pengguna', '=', 'id_petugas')
+                ->join('pengguna as penugas', 'penugas.id_pengguna', '=', 'id_penugas')
+                ->where('id_pengaduan', $id)->where('penugasan.status_aktif', true)
+                ->first(['petugas.nama as petugas', 'penugas.nama as penugas']),
             'lampiran' => DB::table('lampiran')->where('id_pengaduan', $id)->get(['id_lampiran', 'nama_berkas']),
             'lampiranTanggapan' => DB::table('lampiran')->join('tanggapan', 'tanggapan.id_tanggapan', '=', 'lampiran.id_tanggapan')
-                ->where('tanggapan.id_pengaduan', $id)->get(['id_lampiran', 'nama_berkas', 'lampiran.id_tanggapan']),
+                ->where('tanggapan.id_pengaduan', $id)
+                ->when($user->peran === 'Masyarakat', fn ($q) => $q->where('jenis', 'Publik'))->get(['id_lampiran', 'nama_berkas', 'lampiran.id_tanggapan']),
             'tanggapan' => DB::table('tanggapan')->join('pengguna', 'id_pengguna', '=', 'id_penulis')
                 ->where('id_pengaduan', $id)
                 ->when($user->peran === 'Masyarakat', fn ($q) => $q->where('jenis', 'Publik'))
@@ -115,11 +129,11 @@ class PengaduanController extends Controller
         abort_unless(in_array($aksi, $this->service->aksiTersedia($user, $p), true), 403);
 
         $this->service->jalankan($user, $p, $aksi, $request->validate([
-            'catatan' => ($aksi === 'kembalikan' ? 'required' : 'nullable').'|string|max:1000',
-            'id_instansi' => $aksi === 'distribusi' ? 'required|exists:instansi,id_instansi' : 'exclude',
+            'catatan' => (in_array($aksi, ['tolak', 'kembalikan', 'alihkan', 'perbaiki']) ? 'required' : 'nullable').'|string|max:1000',
+            'id_instansi' => $aksi === 'distribusi' ? 'required|exists:instansi,id_instansi,status_aktif,true' : 'exclude',
             'tenggat' => $aksi === 'tugaskan' ? 'required|date|after_or_equal:today' : 'exclude',
             'id_petugas' => $aksi === 'tugaskan'
-                ? "required|exists:pengguna,id_pengguna,peran,Petugas,id_instansi,{$p->id_instansi}"
+                ? "required|exists:pengguna,id_pengguna,peran,Petugas,id_instansi,{$p->id_instansi},status_aktif,true"
                 : 'exclude',
         ]));
 

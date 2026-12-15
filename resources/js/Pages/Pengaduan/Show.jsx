@@ -13,9 +13,17 @@ import StatusBadge from '../../Components/StatusBadge';
 import AppLayout from '../../Layouts/AppLayout';
 
 const LABEL = {
-    distribusi: 'Teruskan ke OPD', verifikasi: 'Verifikasi', tolak: 'Tolak', tugaskan: 'Tugaskan petugas',
-    proses: 'Mulai proses', laporkan: 'Laporkan selesai', konfirmasi: 'Konfirmasi selesai', kembalikan: 'Belum selesai, kembalikan',
+    distribusi: 'Teruskan ke OPD', verifikasi: 'Terima', tolak: 'Tolak', tugaskan: 'Tugaskan petugas',
+    proses: 'Mulai dikerjakan', laporkan: 'Ajukan penyelesaian', setujui: 'Setujui', perbaiki: 'Minta perbaikan', alihkan: 'Kembalikan ke Provinsi', konfirmasi: 'Konfirmasi selesai', kembalikan: 'Belum selesai, kembalikan',
 };
+
+const URAIAN = {
+    'Admin Instansi': 'Periksa laporan, tentukan tindak lanjut, dan verifikasi hasil.',
+    Petugas: 'Perbarui progres, tambahkan catatan, dan unggah dokumentasi.',
+};
+// progres mengikuti status
+const PROGRES = { Didistribusikan: 25, Diproses: 60, 'Menunggu Persetujuan': 80, 'Menunggu Konfirmasi': 90, Selesai: 100 };
+const VARIAN = { tolak: 'danger', alihkan: 'outline', perbaiki: 'outline', kembalikan: 'outline', verifikasi: 'accent', setujui: 'accent', konfirmasi: 'accent', laporkan: 'accent' };
 
 function Bagian({ judul, children }) {
     return (
@@ -26,7 +34,7 @@ function Bagian({ judul, children }) {
     );
 }
 
-export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, lampiran, lampiranTanggapan, tanggapan, umpanBalik }) {
+export default function Show({ pengaduan: p, riwayat, aksi, penugasan, instansi, petugas, lampiran, lampiranTanggapan, tanggapan, umpanBalik }) {
     const { user } = usePage().props.auth;
     const url = `/pengaduan/${p.id}`;
     const form = useForm({ catatan: '', id_instansi: '', id_petugas: '', tenggat: '' });
@@ -45,15 +53,35 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
         aksi: () => proses(nama),
     });
 
+    const opd = user.peran === 'Admin Instansi';
+    const lapangan = user.peran === 'Petugas';
+    const tombol = (daftar) => (
+        <div className="flex flex-wrap gap-2">
+            {daftar.filter((a) => aksi.includes(a)).map((a) => (
+                <Button key={a} type="button" variant={VARIAN[a] ?? 'primary'} disabled={form.processing} onClick={() => jalankan(a)}>{LABEL[a]}</Button>
+            ))}
+        </div>
+    );
+    const catatan = <FormField name="catatan" label="Catatan* (wajib)" type="textarea" form={form} />;
+
     return (
         <AppLayout
-            title="Detail Pengaduan"
-            subtitle="Informasi lengkap dan pembaruan dari instansi terkait."
+            title={opd || lapangan ? `${p.nomor_tiket} · ${p.judul}` : 'Detail Pengaduan'}
+            subtitle={URAIAN[user.peran] ?? 'Informasi lengkap dan pembaruan dari instansi terkait.'}
             action={user.peran === 'Masyarakat' && <Button href="/lacak" variant="soft">Lacak Pengaduan</Button>}
         >
             <div className="grid items-start gap-4 xl:grid-cols-3">
             <div className="space-y-4 xl:col-span-2">
-            <Card>
+            {lapangan && (
+                <Card title="Update Progres" action={<StatusBadge status={p.status} />}>
+                    <div className="flex justify-between text-sm"><span className="text-neutral">Progres pekerjaan</span><b>{PROGRES[p.status] ?? 0}%</b></div>
+                    <div className="h-2 my-3 rounded-full bg-slate-200"><div className="h-2 rounded-full bg-accent" style={{ width: `${PROGRES[p.status] ?? 0}%` }} /></div>
+                    <p className="mb-3 text-sm text-neutral">Simpan progres lewat form catatan penanganan di bawah, lalu ajukan penyelesaian.</p>
+                    {form.errors.catatan && <p role="alert" className="mb-3 text-sm text-danger">{form.errors.catatan}</p>}
+                    {tombol(['proses', 'laporkan'])}
+                </Card>
+            )}
+            <Card title={opd ? 'Informasi Laporan' : undefined}>
                 <div className="flex items-center justify-between gap-3">
                     <StatusBadge status={p.status} />
                     <span className="text-xs text-neutral">{p.nomor_tiket}</span>
@@ -62,11 +90,13 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                 <div className="grid gap-3 sm:grid-cols-2">
                     <InfoTile icon={FileText} label="Kategori" value={p.kategori} />
                     <InfoTile icon={MapPin} label="Wilayah" value={p.wilayah} />
+                    {opd && <InfoTile icon={UserRound} label="Pelapor" value="Warga (disamarkan)" />}
+                    {penugasan && (opd || lapangan) && <InfoTile icon={UserRound} label={opd ? 'Petugas' : 'Ditugaskan oleh'} value={opd ? penugasan.petugas : penugasan.penugas} />}
                     <InfoTile icon={UserRound} label="Instansi tujuan" value={p.instansi ?? 'Belum ditentukan'} />
                     <InfoTile icon={Clock} label="Tanggal dikirim" value={p.tanggal} />
                     <InfoTile icon={CalendarClock} label={p.terlambat ? 'Tenggat (terlambat)' : 'Tenggat'} value={p.tenggat ?? 'Belum ditentukan'} />
                 </div>
-                <div className="mt-5 divide-y divide-slate-200 text-sm">
+                <div className="mt-5 text-sm divide-y divide-slate-200">
                     <Bagian judul="Lokasi">{p.alamat_lokasi ?? '-'}</Bagian>
                     <Bagian judul="Kronologi"><span className="whitespace-pre-line">{p.uraian}</span></Bagian>
                     <Bagian judul="Lampiran">
@@ -87,7 +117,7 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
             <Card title="Komentar">
                 <ul className="space-y-3 text-sm">
                     {tanggapan.map((t) => (
-                        <li key={t.id_tanggapan} className="rounded-xl bg-canvas p-3">
+                        <li key={t.id_tanggapan} className="p-3 rounded-xl bg-canvas">
                             <p className="font-semibold">{t.nama} {t.jenis === 'Internal' && <span className="text-xs text-warning">(Internal)</span>}</p>
                             <p>{t.isi}</p>
                             <Berkas items={lampiranTanggapan.filter((l) => l.id_tanggapan === t.id_tanggapan)} />
@@ -98,9 +128,9 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
             </Card>
             {user.peran !== 'Pimpinan' && (
             <FormCard
-                title="Tulis komentar"
+                title={lapangan ? 'Catatan penanganan' : 'Tulis komentar'}
                 url={`${url}/tanggapan`}
-                submit="Kirim"
+                submit={lapangan ? 'Simpan progres' : 'Kirim'}
                 initial={{ jenis: 'Publik' }}
                 fields={[
                     { name: 'isi', label: 'Komentar', type: 'textarea' },
@@ -111,6 +141,37 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
             )}
             </div>
             <div className="space-y-4">
+            {opd && (
+                <>
+                    <Card title="Tindakan Admin OPD">
+                        <div className="space-y-3">
+                            {tombol(['verifikasi', 'tolak', 'alihkan'])}
+                            {aksi.includes('tugaskan') && (
+                                <>
+                                    <FormField name="id_petugas" label="Tugaskan petugas" options={petugas} form={form} />
+                                    <FormField name="tenggat" label="Tenggat" type="date" form={form} />
+                                    {tombol(['tugaskan'])}
+                                </>
+                            )}
+                            {(aksi.includes('tolak') || aksi.includes('perbaiki')) && catatan}
+                            {aksi.length === 0 && <p className="text-sm text-neutral">Tidak ada tindakan pada status ini.</p>}
+                        </div>
+                    </Card>
+                    <Card title="Verifikasi Hasil">
+                        <p className="mb-3 text-sm text-neutral">{aksi.includes('setujui') ? 'Petugas mengajukan penyelesaian. Periksa komentar dan lampirannya.' : 'Menunggu pengajuan penyelesaian dari petugas.'}</p>
+                        {tombol(['setujui', 'perbaiki'])}
+                    </Card>
+                </>
+            )}
+            {!opd && !lapangan && aksi.length > 0 && (
+                <Card title="Tindak lanjut">
+                    <div className="space-y-3">
+                        {aksi.includes('distribusi') && <FormField name="id_instansi" label="OPD tujuan" options={instansi} form={form} />}
+                        {aksi.includes('kembalikan') && catatan}
+                        {tombol(['distribusi', 'konfirmasi', 'kembalikan'])}
+                    </div>
+                </Card>
+            )}
             {['Admin Provinsi', 'Admin Instansi'].includes(user.peran) && (
                 <FormCard
                     title="Prioritas"
@@ -130,19 +191,6 @@ export default function Show({ pengaduan: p, riwayat, aksi, instansi, petugas, l
                     <p className="mt-2 text-sm">{umpanBalik.komentar}</p>
                 </Card>
             ) : user.peran === 'Masyarakat' && p.status === 'Selesai' && <Rating.Form url={`${url}/umpan-balik`} />}
-            {aksi.length > 0 && (
-                <Card title="Tindak lanjut">
-                    <div className="space-y-3">
-                        {aksi.includes('distribusi') && <FormField name="id_instansi" label="OPD tujuan" options={instansi} form={form} />}
-                        {aksi.includes('tugaskan') && <FormField name="id_petugas" label="Petugas" options={petugas} form={form} />}
-                        {aksi.includes('tugaskan') && <FormField name="tenggat" label="Tenggat penyelesaian" type="date" form={form} />}
-                        <FormField name="catatan" label="Catatan (wajib jika dikembalikan)" type="textarea" form={form} />
-                        <div className="flex flex-wrap gap-2">
-                            {aksi.map((a) => <Button key={a} type="button" disabled={form.processing} onClick={() => jalankan(a)}>{LABEL[a]}</Button>)}
-                        </div>
-                    </div>
-                </Card>
-            )}
             </div>
             </div>
             {modal}

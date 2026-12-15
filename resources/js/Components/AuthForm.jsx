@@ -36,7 +36,17 @@ export default function AuthForm({ title, subtitle, url, fields, submit, initial
 
     return (
         <AuthLayout title={title} subtitle={subtitle} url={url}>
-            {status && <p className="mb-4 text-sm text-success">{status}</p>}
+            {status && (() => {
+                // pesan mode lokal memuat tautan reset: tampilkan sebagai tautan yang bisa diklik
+                const [pesan, tautan] = status.split(' Tautan: ');
+
+                return (
+                    <p className="mb-4 break-words text-sm text-success">
+                        {pesan}
+                        {tautan && <a href={tautan} className="mt-2 block break-all font-semibold underline">Buka tautan reset kata sandi</a>}
+                    </p>
+                );
+            })()}
             <form onSubmit={kirim} className="space-y-5">
                 {fields.map((f, i) => (
                     <div key={f.name} className={duaLangkah && (i < langkahPertama ? 1 : 2) !== langkah ? 'sm:hidden' : ''}>

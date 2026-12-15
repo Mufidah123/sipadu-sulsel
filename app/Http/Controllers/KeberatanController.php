@@ -60,7 +60,7 @@ class KeberatanController extends Controller
         return back();
     }
 
-    public function tanggapi(Request $request, int $id)
+    public function tanggapi(Request $request, int $id, PengaduanService $service)
     {
         abort_unless($request->user()->peran === 'Admin Provinsi', 403);
         $data = $request->validate([
@@ -68,9 +68,17 @@ class KeberatanController extends Controller
             'tanggapan' => 'required|string|max:2000',
         ]);
 
-        $diubah = DB::table('keberatan')->where('id_keberatan', $id)->where('status', 'Diajukan')
-            ->update($data + ['id_peninjau' => $request->user()->getKey(), 'waktu_pembaruan' => now()]);
-        abort_unless($diubah, 403, 'Keberatan ini sudah ditanggapi.');
+        // keputusan dan pembukaan kembali harus berhasil bersama
+        DB::transaction(function () use ($request, $service, $data, $id) {
+            $diubah = DB::table('keberatan')->where('id_keberatan', $id)->where('status', 'Diajukan')
+                ->update($data + ['id_peninjau' => $request->user()->getKey(), 'waktu_pembaruan' => now()]);
+            abort_unless($diubah, 403, 'Keberatan ini sudah ditanggapi.');
+
+            if ($data['status'] === 'Diterima') {
+                $idPengaduan = DB::table('keberatan')->where('id_keberatan', $id)->value('id_pengaduan');
+                $service->bukaKembali($request->user(), \App\Models\Pengaduan::findOrFail($idPengaduan));
+            }
+        });
 
         return back();
     }

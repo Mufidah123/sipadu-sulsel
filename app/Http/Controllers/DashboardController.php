@@ -88,11 +88,57 @@ class DashboardController extends Controller
         }, 'laporan-kinerja-instansi-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    /** Lima tahap yang ditampilkan di halaman Lacak; tiap tahap cocok dengan satu status. */
+    private const TAHAP = [
+        ['Pengaduan diterima', 'Laporan berhasil dikirimkan.', 'Menunggu Verifikasi'],
+        ['Verifikasi laporan', 'Informasi dan kelengkapan laporan telah diperiksa.', 'Diverifikasi'],
+        ['Diteruskan ke instansi', 'Laporan diteruskan kepada instansi yang berwenang.', 'Didistribusikan'],
+        ['Penanganan berlangsung', 'Petugas sedang melakukan tindak lanjut.', 'Diproses'],
+        ['Konfirmasi warga', 'Anda akan diminta memberi tanggapan setelah ada hasil.', 'Menunggu Konfirmasi'],
+    ];
+
     public function lacak(Request $request)
     {
         $tiket = trim($request->string('tiket'));
-        $p = $tiket ? $this->pengaduan->untuk($request->user())->where('nomor_tiket', $tiket)->first() : null;
+        $p = $tiket ? $this->pengaduan->untuk($request->user())->with(['kategori', 'instansi'])->whereRaw('UPPER(nomor_tiket) = ?', [mb_strtoupper($tiket)])->first() : null;
 
-        return $p ? redirect("/pengaduan/{$p->getKey()}") : Inertia::render('Lacak', ['tiket' => $tiket]);
+        if (! $p) {
+            return Inertia::render('Lacak', ['tiket' => $tiket, 'hasil' => null]);
+        }
+
+        $riwayat = DB::table('riwayat_status')->where('id_pengaduan', $p->getKey())->orderBy('id_riwayat')->get();
+        $tanggal = fn (string $status) => $riwayat->firstWhere('status_baru', $status)?->waktu;
+        $ditolak = $p->status === 'Ditolak';
+        $selesai = $p->status === 'Selesai';
+
+        $tahap = collect(self::TAHAP)->map(function ($t, $i) use ($tanggal, $selesai, $ditolak) {
+            $waktu = $tanggal($t[2]) ?? ($i === 4 && $selesai ? $tanggal('Selesai') : null);
+
+            return ['judul' => $t[0], 'uraian' => $t[1], 'tanggal' => $waktu ? \Illuminate\Support\Carbon::parse($waktu)->translatedFormat('d M Y') : null, 'selesai' => (bool) $waktu && ! ($ditolak && $i > 0)];
+        })->values();
+
+        if ($ditolak) {
+            $tahap = $tahap->take(2)->map(fn ($t, $i) => $i === 1 ? ['judul' => 'Laporan ditolak', 'uraian' => $riwayat->firstWhere('status_baru', 'Ditolak')?->catatan ?: 'Laporan tidak dapat diproses.', 'tanggal' => $tanggal('Ditolak') ? \Illuminate\Support\Carbon::parse($tanggal('Ditolak'))->translatedFormat('d M Y') : null, 'selesai' => true, 'gagal' => true] : $t)->values();
+        }
+
+        $jumlahSelesai = $tahap->where('selesai', true)->count();
+        $berjalan = ! $ditolak && ! $selesai && $jumlahSelesai < $tahap->count() ? $jumlahSelesai : null;
+
+        return Inertia::render('Lacak', [
+            'tiket' => $tiket,
+            'hasil' => [
+                'id' => $p->getKey(),
+                'nomor_tiket' => $p->nomor_tiket,
+                'judul' => $p->judul,
+                'status' => $p->status,
+                'kategori' => $p->kategori?->nama,
+                'wilayah' => DB::table('wilayah')->where('id_wilayah', $p->id_wilayah)->value('nama'),
+                'instansi' => $p->instansi?->nama,
+                'tahap' => $tahap,
+                'berjalan' => $berjalan,
+                'posisi' => min($tahap->count(), $jumlahSelesai + ($berjalan === null ? 0 : 1)),
+                'total' => $tahap->count(),
+            ],
+        ]);
     }
 }

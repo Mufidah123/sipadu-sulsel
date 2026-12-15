@@ -1,4 +1,7 @@
 import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import Button from '../Components/Button';
+import Modal from '../Components/Modal';
 import Berkas from '../Components/Berkas';
 import Card from '../Components/Card';
 import FormCard from '../Components/FormCard';
@@ -13,16 +16,21 @@ const PUTUSAN = [
 export default function Keberatan({ keberatan, pilihan, lampiran }) {
     const admin = usePage().props.auth.user.peran === 'Admin Provinsi';
 
+    const [buka, setBuka] = useState(false);
+
     return (
         <AppLayout title="Keberatan">
-            {!admin && (
+            {!admin && <div><Button type="button" onClick={() => setBuka(true)}>+ Ajukan keberatan</Button></div>}
+            {buka && (
+                <Modal judul="Ajukan keberatan" tutup={() => setBuka(false)}>
                 <FormCard
-                    title="Ajukan keberatan"
+                    onSukses={() => setBuka(false)}
                     url="/keberatan"
                     submit="Kirim keberatan"
                     konfirmasi={{ judul: 'Kirim keberatan?', pesan: 'Keberatan hanya bisa diajukan satu kali.' }}
                     fields={[{ name: 'id_pengaduan', label: 'Pengaduan', options: pilihan }, { name: 'alasan', label: 'Alasan', type: 'textarea' }, { name: 'berkas', label: 'Lampiran (opsional)', type: 'file' }]}
                 />
+                </Modal>
             )}
             {keberatan.map((k) => (
                 <Card key={k.id} title={k.nomor_tiket} action={<StatusBadge status={k.status} />}>

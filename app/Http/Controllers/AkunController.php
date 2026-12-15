@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Instansi;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
@@ -31,7 +32,7 @@ class AkunController extends Controller
 
         $data = $request->validate([
             'nama' => 'required|string|max:100',
-            'email' => 'required|email|max:100|unique:pengguna,email',
+            'email' => 'required|lowercase|email|max:100|unique:pengguna,email',
             'password' => ['required', Password::defaults()],
             'peran' => ['required', Rule::in(self::PERAN)],
             'id_instansi' => ['nullable', 'required_if:peran,Admin Instansi,Petugas', 'exists:instansi,id_instansi'],
@@ -53,7 +54,7 @@ class AkunController extends Controller
         $this->khususAdmin($request);
         $data = $request->validate([
             'nama' => 'required|string|max:100',
-            'email' => "required|email|max:100|unique:pengguna,email,{$user->getKey()},id_pengguna",
+            'email' => "required|lowercase|email|max:100|unique:pengguna,email,{$user->getKey()},id_pengguna",
             'password' => ['nullable', Password::defaults()],
             'peran' => ['required', Rule::in(self::PERAN)],
             'id_instansi' => ['nullable', 'required_if:peran,Admin Instansi,Petugas', 'exists:instansi,id_instansi'],
@@ -66,7 +67,15 @@ class AkunController extends Controller
             'peran' => $data['peran'],
             'id_instansi' => in_array($data['peran'], ['Admin Instansi', 'Petugas']) ? $data['id_instansi'] : null,
             ...(empty($data['password']) ? [] : ['kata_sandi_hash' => $data['password']]),
-        ])->save();
+        ]);
+
+        // pindah peran atau OPD: tugas lama dilepas agar bisa ditugaskan ulang
+        $pindah = $user->isDirty(['peran', 'id_instansi']);
+        $user->save();
+
+        if ($pindah) {
+            DB::table('penugasan')->where('id_petugas', $user->getKey())->update(['status_aktif' => false]);
+        }
 
         return back();
     }

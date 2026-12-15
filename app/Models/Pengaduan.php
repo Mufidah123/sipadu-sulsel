@@ -13,7 +13,7 @@ class Pengaduan extends Model
     protected $casts = ['tanggal_pengajuan' => 'datetime', 'tenggat' => 'date'];
 
     // Tidak dihitung terlambat jika sudah berakhir atau petugas sudah melapor selesai
-    public const TIDAK_DIHITUNG = ['Menunggu Konfirmasi', 'Selesai', 'Ditolak', 'Dibatalkan'];
+    public const TIDAK_DIHITUNG = ['Menunggu Persetujuan', 'Menunggu Konfirmasi', 'Selesai', 'Ditolak', 'Dibatalkan'];
 
     public function scopeTerlambat($query)
     {
