@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { BookOpen, Check, FileText, HeartPulse, Leaf, Lightbulb, Lock, MapPin, MessageSquare, Search, Share2, UserRound } from 'lucide-react';
+import { BookOpen, CheckCircle2, FileText, HeartPulse, Leaf, Lightbulb, Lock, MapPin, MessageSquare, Search, Share2, UserRound } from 'lucide-react';
 import Brand from '../Components/Brand';
 
 const PRIVASI = [[Lock, 'Privasi identitas pelapor'], [Search, 'Status penanganan dapat dipantau'], [MessageSquare, 'Riwayat komunikasi tersimpan']];
@@ -77,7 +77,7 @@ export default function Landing() {
                         <h2 className="mb-4 text-lg font-bold text-primary">Satu kanal untuk aspirasi warga</h2>
                         {PRIVASI.map(([Icon, teks]) => (
                             <p key={teks} className="flex items-center gap-3 p-4 mt-3 text-sm font-semibold rounded-xl bg-canvas text-primary">
-                                <Icon size={18} /> <span className="mr-auto">{teks}</span> <Check size={16} className="text-accent" />
+                                <Icon size={18} /> <span className="mr-auto">{teks}</span> <CheckCircle2 size={20} className="text-accent fill-accent stroke-canvas shrink-0" />
                             </p>
                         ))}
                     </div>
