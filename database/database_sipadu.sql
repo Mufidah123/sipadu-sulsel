@@ -437,6 +437,13 @@ CREATE INDEX idx_kategori_instansi_instansi ON kategori_instansi(id_instansi);
 -- ============================================================
 
 -- Wilayah provinsi
+-- Token lupa kata sandi (dipakai Laravel)
+CREATE TABLE password_reset_tokens (
+    email VARCHAR(100) PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP
+);
+
 INSERT INTO wilayah (nama, tingkat, id_wilayah_induk)
 VALUES ('Sulawesi Selatan', 'Provinsi', NULL);
 
@@ -505,11 +512,12 @@ JOIN instansi i ON
 -- Pengguna demo
 -- Hash bcrypt untuk password User123!:
 -- $2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC
-INSERT INTO pengguna (nama, email, telepon, kata_sandi_hash, peran, id_instansi)
+INSERT INTO pengguna (nama, email, nik, telepon, kata_sandi_hash, peran, id_instansi)
 VALUES
 (
     'Masyarakat Contoh',
     'masyarakat@example.com',
+    '7371000000000001',
     '081234567890',
     '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC',
     'Masyarakat',
@@ -518,6 +526,7 @@ VALUES
 (
     'Admin Provinsi',
     'admin.provinsi@example.com',
+    NULL,
     '081234567891',
     '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC',
     'Admin Provinsi',
@@ -526,6 +535,7 @@ VALUES
 (
     'Admin Dinas Kesehatan',
     'admin.dinkes@example.com',
+    NULL,
     '081234567892',
     '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC',
     'Admin Instansi',
@@ -534,6 +544,7 @@ VALUES
 (
     'Petugas Dinas Kesehatan',
     'petugas.dinkes@example.com',
+    NULL,
     '081234567893',
     '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC',
     'Petugas',
@@ -542,6 +553,7 @@ VALUES
 (
     'Pimpinan Provinsi',
     'pimpinan@example.com',
+    NULL,
     '081234567894',
     '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC',
     'Pimpinan',
@@ -551,7 +563,7 @@ VALUES
 -- Pengaduan contoh
 INSERT INTO pengaduan (
     nomor_tiket, judul, uraian, lintang, bujur, alamat_lokasi,
-    status, prioritas, id_pelapor, id_kategori, id_wilayah, id_instansi
+    status, prioritas, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi
 )
 VALUES
 (
@@ -560,7 +572,7 @@ VALUES
     'Masyarakat melaporkan pelayanan fasilitas kesehatan yang perlu ditindaklanjuti.',
     -5.1476650, 119.4327320,
     'Kota Makassar, Sulawesi Selatan',
-    'Diproses', 'Tinggi',
+    'Diproses', 'Tinggi', '2026-12-20',
     (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'),
     (SELECT id_kategori FROM kategori WHERE nama = 'Kesehatan'),
     (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'),
@@ -572,7 +584,7 @@ VALUES
     'Terdapat kerusakan jalan yang memerlukan pemeriksaan instansi terkait.',
     -5.1353990, 119.4237900,
     'Kota Makassar, Sulawesi Selatan',
-    'Menunggu Verifikasi', 'Sedang',
+    'Menunggu Verifikasi', 'Sedang', NULL,
     (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'),
     (SELECT id_kategori FROM kategori WHERE nama = 'Infrastruktur'),
     (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'),
@@ -679,6 +691,256 @@ VALUES
     'SIP-2026-0001'
 );
 
+-- ===== DATA TAMBAHAN =====
+INSERT INTO instansi (nama, singkatan, deskripsi, email, telepon, id_wilayah)
+SELECT 'Dinas Lingkungan Hidup dan Kehutanan Provinsi Sulawesi Selatan', 'DLHK', 'Instansi bidang lingkungan.',
+       'dlhk@example.com', '0411-000005', id_wilayah FROM wilayah WHERE tingkat = 'Provinsi';
+INSERT INTO kategori_instansi (id_kategori, id_instansi)
+SELECT k.id_kategori, i.id_instansi FROM kategori k, instansi i WHERE k.nama = 'Lingkungan' AND i.singkatan = 'DLHK';
+
+INSERT INTO pengguna (nama, email, nik, telepon, kata_sandi_hash, peran, id_instansi) VALUES
+('Andi Rahmawati', 'warga2@example.com', '7371000000000002', '081200000010', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Masyarakat', NULL),
+('Muhammad Fadli', 'warga3@example.com', '7371000000000003', '081200000011', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Masyarakat', NULL),
+('Nur Aisyah', 'warga4@example.com', '7371000000000004', '081200000012', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Masyarakat', NULL),
+('Baharuddin', 'warga5@example.com', '7371000000000005', '081200000013', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Masyarakat', NULL),
+('Admin Disdik', 'admin.disdik@example.com', NULL, '081200000014', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Admin Instansi', (SELECT id_instansi FROM instansi WHERE singkatan = 'DISDIK')),
+('Admin PUTR', 'admin.putr@example.com', NULL, '081200000015', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Admin Instansi', (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR')),
+('Admin PUTR 2', 'admin2.putr@example.com', NULL, '081200000016', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Admin Instansi', (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR')),
+('Admin Dishub', 'admin.dishub@example.com', NULL, '081200000017', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Admin Instansi', (SELECT id_instansi FROM instansi WHERE singkatan = 'DISHUB')),
+('Admin DLHK', 'admin.dlhk@example.com', NULL, '081200000018', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Admin Instansi', (SELECT id_instansi FROM instansi WHERE singkatan = 'DLHK')),
+('Petugas Dinkes 2', 'petugas2.dinkes@example.com', NULL, '081200000019', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DINKES')),
+('Petugas Disdik', 'petugas.disdik@example.com', NULL, '081200000020', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DISDIK')),
+('Petugas Disdik 2', 'petugas2.disdik@example.com', NULL, '081200000021', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DISDIK')),
+('Petugas PUTR', 'petugas.putr@example.com', NULL, '081200000022', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR')),
+('Petugas PUTR 2', 'petugas2.putr@example.com', NULL, '081200000023', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR')),
+('Petugas Dishub', 'petugas.dishub@example.com', NULL, '081200000024', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DISHUB')),
+('Petugas Dishub 2', 'petugas2.dishub@example.com', NULL, '081200000025', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DISHUB')),
+('Petugas DLHK', 'petugas.dlhk@example.com', NULL, '081200000026', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DLHK')),
+('Petugas DLHK 2', 'petugas2.dlhk@example.com', NULL, '081200000027', '$2y$12$7CuqKrGPRz12cV/CnWJxAOQIk6Fq6JEceTUW1IaEPjl0dnxhorCQC', 'Petugas', (SELECT id_instansi FROM instansi WHERE singkatan = 'DLHK'));
+
+-- SIP-2026-0003
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0003', 'Antrean puskesmas terlalu panjang', 'Antrean puskesmas terlalu panjang. Mohon diperiksa dan ditindaklanjuti.', 'Kota Makassar', 'Selesai', 'Sedang', '2026-07-06 09:00', '2026-07-06 09:00', '2026-07-15',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Kesehatan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DINKES'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), LEAST(TIMESTAMP '2026-07-06 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'), LEAST(TIMESTAMP '2026-07-06 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'), LEAST(TIMESTAMP '2026-07-06 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dinkes@example.com'), LEAST(TIMESTAMP '2026-07-06 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dinkes@example.com'), LEAST(TIMESTAMP '2026-07-06 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), LEAST(TIMESTAMP '2026-07-06 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dinkes@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 3, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0003'), 'Pengaduan SIP-2026-0003: Selesai.');
+
+-- SIP-2026-0004
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0004', 'Atap ruang kelas bocor', 'Atap ruang kelas bocor. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Gowa', 'Selesai', 'Tinggi', '2026-07-20 09:00', '2026-07-20 09:00', '2026-07-30',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Pendidikan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Gowa'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DISDIK'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), LEAST(TIMESTAMP '2026-07-20 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'), LEAST(TIMESTAMP '2026-07-20 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'), LEAST(TIMESTAMP '2026-07-20 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.disdik@example.com'), LEAST(TIMESTAMP '2026-07-20 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.disdik@example.com'), LEAST(TIMESTAMP '2026-07-20 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), LEAST(TIMESTAMP '2026-07-20 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.disdik@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 4, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0004'), 'Pengaduan SIP-2026-0004: Selesai.');
+
+-- SIP-2026-0005
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0005', 'Jalan berlubang di poros Maros', 'Jalan berlubang di poros Maros. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Maros', 'Selesai', 'Tinggi', '2026-08-03 09:00', '2026-08-03 09:00', '2026-08-14',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Infrastruktur'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Maros'), (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), LEAST(TIMESTAMP '2026-08-03 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-08-03 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-08-03 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.putr@example.com'), LEAST(TIMESTAMP '2026-08-03 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.putr@example.com'), LEAST(TIMESTAMP '2026-08-03 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), LEAST(TIMESTAMP '2026-08-03 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.putr@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 5, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0005'), 'Pengaduan SIP-2026-0005: Selesai.');
+
+-- SIP-2026-0006
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0006', 'Lampu lalu lintas mati', 'Lampu lalu lintas mati. Mohon diperiksa dan ditindaklanjuti.', 'Kota Parepare', 'Selesai', 'Tinggi', '2026-08-18 09:00', '2026-08-18 09:00', '2026-08-21',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Transportasi'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Parepare'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DISHUB'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), LEAST(TIMESTAMP '2026-08-18 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'), LEAST(TIMESTAMP '2026-08-18 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'), LEAST(TIMESTAMP '2026-08-18 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dishub@example.com'), LEAST(TIMESTAMP '2026-08-18 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dishub@example.com'), LEAST(TIMESTAMP '2026-08-18 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), LEAST(TIMESTAMP '2026-08-18 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dishub@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 3, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0006'), 'Pengaduan SIP-2026-0006: Selesai.');
+
+-- SIP-2026-0007
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0007', 'Sampah menumpuk di pasar', 'Sampah menumpuk di pasar. Mohon diperiksa dan ditindaklanjuti.', 'Kota Palopo', 'Selesai', 'Sedang', '2026-09-02 09:00', '2026-09-02 09:00', '2026-09-10',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Lingkungan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Palopo'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DLHK'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), LEAST(TIMESTAMP '2026-09-02 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dlhk@example.com'), LEAST(TIMESTAMP '2026-09-02 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dlhk@example.com'), LEAST(TIMESTAMP '2026-09-02 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dlhk@example.com'), LEAST(TIMESTAMP '2026-09-02 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dlhk@example.com'), LEAST(TIMESTAMP '2026-09-02 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), LEAST(TIMESTAMP '2026-09-02 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dlhk@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dlhk@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 4, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0007'), 'Pengaduan SIP-2026-0007: Selesai.');
+
+-- SIP-2026-0008
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0008', 'Obat di puskesmas sering kosong', 'Obat di puskesmas sering kosong. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Bone', 'Selesai', 'Sedang', '2026-09-21 09:00', '2026-09-21 09:00', '2026-10-02',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Kesehatan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Bone'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DINKES'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), LEAST(TIMESTAMP '2026-09-21 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'), LEAST(TIMESTAMP '2026-09-21 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'), LEAST(TIMESTAMP '2026-09-21 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dinkes@example.com'), LEAST(TIMESTAMP '2026-09-21 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dinkes@example.com'), LEAST(TIMESTAMP '2026-09-21 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), LEAST(TIMESTAMP '2026-09-21 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dinkes@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 5, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0008'), 'Pengaduan SIP-2026-0008: Selesai.');
+
+-- SIP-2026-0009
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0009', 'Jembatan desa retak', 'Jembatan desa retak. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Wajo', 'Selesai', 'Tinggi', '2026-10-05 09:00', '2026-10-05 09:00', '2026-10-20',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Infrastruktur'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Wajo'), (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), LEAST(TIMESTAMP '2026-10-05 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-10-05 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-10-05 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.putr@example.com'), LEAST(TIMESTAMP '2026-10-05 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.putr@example.com'), LEAST(TIMESTAMP '2026-10-05 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), LEAST(TIMESTAMP '2026-10-05 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.putr@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 3, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0009'), 'Pengaduan SIP-2026-0009: Selesai.');
+
+-- SIP-2026-0010
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0010', 'Halte bus rusak', 'Halte bus rusak. Mohon diperiksa dan ditindaklanjuti.', 'Kota Makassar', 'Ditolak', 'Rendah', '2026-10-19 09:00', '2026-10-19 09:00', NULL,
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Transportasi'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DISHUB'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0010'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), LEAST(TIMESTAMP '2026-10-19 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0010'), 'Menunggu Verifikasi', 'Ditolak', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'), LEAST(TIMESTAMP '2026-10-19 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO keberatan (id_pengaduan, id_pelapor, alasan) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0010'), (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), 'Mohon ditinjau kembali.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0010'), 'Pengaduan SIP-2026-0010: Ditolak.');
+
+-- SIP-2026-0011
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0011', 'Toilet sekolah tidak berfungsi', 'Toilet sekolah tidak berfungsi. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Sinjai', 'Selesai', 'Sedang', '2026-11-02 09:00', '2026-11-02 09:00', '2026-11-13',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Pendidikan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Sinjai'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DISDIK'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), LEAST(TIMESTAMP '2026-11-02 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'), LEAST(TIMESTAMP '2026-11-02 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'), LEAST(TIMESTAMP '2026-11-02 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.disdik@example.com'), LEAST(TIMESTAMP '2026-11-02 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.disdik@example.com'), LEAST(TIMESTAMP '2026-11-02 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 'Menunggu Konfirmasi', 'Selesai', (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), LEAST(TIMESTAMP '2026-11-02 09:00' + INTERVAL '5 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.disdik@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'));
+INSERT INTO umpan_balik (id_pengaduan, nilai, komentar) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 5, 'Terima kasih sudah ditindaklanjuti.');
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0011'), 'Pengaduan SIP-2026-0011: Selesai.');
+
+-- SIP-2026-0012
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0012', 'Drainase tersumbat', 'Drainase tersumbat. Mohon diperiksa dan ditindaklanjuti.', 'Kota Makassar', 'Diproses', 'Tinggi', '2026-11-09 09:00', '2026-11-09 09:00', '2026-11-25',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Infrastruktur'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'), (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0012'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), LEAST(TIMESTAMP '2026-11-09 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0012'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-11-09 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0012'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-11-09 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0012'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.putr@example.com'), LEAST(TIMESTAMP '2026-11-09 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0012'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.putr@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0012'), 'Pengaduan SIP-2026-0012: Diproses.');
+
+-- SIP-2026-0013
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0013', 'Limbah mencemari sungai', 'Limbah mencemari sungai. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Pinrang', 'Diproses', 'Tinggi', '2026-11-16 09:00', '2026-11-16 09:00', '2026-12-30',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Lingkungan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Pinrang'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DLHK'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0013'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), LEAST(TIMESTAMP '2026-11-16 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0013'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dlhk@example.com'), LEAST(TIMESTAMP '2026-11-16 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0013'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dlhk@example.com'), LEAST(TIMESTAMP '2026-11-16 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0013'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dlhk@example.com'), LEAST(TIMESTAMP '2026-11-16 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0013'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dlhk@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dlhk@example.com'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0013'), 'Pengaduan SIP-2026-0013: Diproses.');
+
+-- SIP-2026-0014
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0014', 'Ambulans terlambat datang', 'Ambulans terlambat datang. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Bulukumba', 'Menunggu Konfirmasi', 'Tinggi', '2026-11-24 09:00', '2026-11-24 09:00', '2026-12-05',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Kesehatan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Bulukumba'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DINKES'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), LEAST(TIMESTAMP '2026-11-24 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'), LEAST(TIMESTAMP '2026-11-24 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'), LEAST(TIMESTAMP '2026-11-24 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), 'Didistribusikan', 'Diproses', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dinkes@example.com'), LEAST(TIMESTAMP '2026-11-24 09:00' + INTERVAL '3 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), 'Diproses', 'Menunggu Konfirmasi', (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dinkes@example.com'), LEAST(TIMESTAMP '2026-11-24 09:00' + INTERVAL '4 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.dinkes@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dinkes@example.com'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0014'), 'Pengaduan SIP-2026-0014: Menunggu Konfirmasi.');
+
+-- SIP-2026-0015
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0015', 'Rambu jalan hilang', 'Rambu jalan hilang. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Gowa', 'Didistribusikan', 'Sedang', '2026-12-01 09:00', '2026-12-01 09:00', '2026-12-10',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Transportasi'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Gowa'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DISHUB'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0015'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), LEAST(TIMESTAMP '2026-12-01 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0015'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'), LEAST(TIMESTAMP '2026-12-01 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0015'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'), LEAST(TIMESTAMP '2026-12-01 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0015'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas2.dishub@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.dishub@example.com'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0015'), 'Pengaduan SIP-2026-0015: Didistribusikan.');
+
+-- SIP-2026-0016
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0016', 'Penerangan jalan padam', 'Penerangan jalan padam. Mohon diperiksa dan ditindaklanjuti.', 'Kabupaten Maros', 'Didistribusikan', 'Sedang', '2026-12-04 09:00', '2026-12-04 09:00', '2026-12-24',
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Infrastruktur'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kabupaten Maros'), (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0016'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), LEAST(TIMESTAMP '2026-12-04 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0016'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-12-04 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0016'), 'Diverifikasi', 'Didistribusikan', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'), LEAST(TIMESTAMP '2026-12-04 09:00' + INTERVAL '2 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO penugasan (id_pengaduan, id_petugas, id_penugas) VALUES ((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0016'), (SELECT id_pengguna FROM pengguna WHERE email = 'petugas.putr@example.com'), (SELECT id_pengguna FROM pengguna WHERE email = 'admin.putr@example.com'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga5@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0016'), 'Pengaduan SIP-2026-0016: Didistribusikan.');
+
+-- SIP-2026-0017
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0017', 'Pagar sekolah roboh', 'Pagar sekolah roboh. Mohon diperiksa dan ditindaklanjuti.', 'Kota Parepare', 'Diverifikasi', 'Sedang', '2026-12-07 09:00', '2026-12-07 09:00', NULL,
+  (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Pendidikan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Parepare'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DISDIK'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0017'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), LEAST(TIMESTAMP '2026-12-07 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00')),
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0017'), 'Menunggu Verifikasi', 'Diverifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'admin.disdik@example.com'), LEAST(TIMESTAMP '2026-12-07 09:00' + INTERVAL '1 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'masyarakat@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0017'), 'Pengaduan SIP-2026-0017: Diverifikasi.');
+
+-- SIP-2026-0018
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0018', 'Pengurusan surat lambat', 'Pengurusan surat lambat. Mohon diperiksa dan ditindaklanjuti.', 'Kota Makassar', 'Menunggu Verifikasi', 'Sedang', '2026-12-09 09:00', '2026-12-09 09:00', NULL,
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Pelayanan Publik'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'), NULL);
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0018'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), LEAST(TIMESTAMP '2026-12-09 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga2@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0018'), 'Pengaduan SIP-2026-0018: Menunggu Verifikasi.');
+
+-- SIP-2026-0019
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0019', 'Trotoar rusak', 'Trotoar rusak. Mohon diperiksa dan ditindaklanjuti.', 'Kota Palopo', 'Menunggu Verifikasi', 'Rendah', '2026-12-11 09:00', '2026-12-11 09:00', NULL,
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Infrastruktur'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Palopo'), (SELECT id_instansi FROM instansi WHERE singkatan = 'PUTR'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0019'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), LEAST(TIMESTAMP '2026-12-11 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga3@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0019'), 'Pengaduan SIP-2026-0019: Menunggu Verifikasi.');
+
+-- SIP-2026-0020
+INSERT INTO pengaduan (nomor_tiket, judul, uraian, alamat_lokasi, status, prioritas, tanggal_pengajuan, tanggal_diperbarui, tenggat, id_pelapor, id_kategori, id_wilayah, id_instansi)
+VALUES ('SIP-2026-0020', 'Asap pembakaran sampah', 'Asap pembakaran sampah. Mohon diperiksa dan ditindaklanjuti.', 'Kota Makassar', 'Menunggu Verifikasi', 'Sedang', '2026-12-14 09:00', '2026-12-14 09:00', NULL,
+  (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_kategori FROM kategori WHERE nama = 'Lingkungan'), (SELECT id_wilayah FROM wilayah WHERE nama = 'Kota Makassar'), (SELECT id_instansi FROM instansi WHERE singkatan = 'DLHK'));
+INSERT INTO riwayat_status (id_pengaduan, status_lama, status_baru, id_pelaku, waktu) VALUES
+((SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0020'), NULL, 'Menunggu Verifikasi', (SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), LEAST(TIMESTAMP '2026-12-14 09:00' + INTERVAL '0 day', TIMESTAMP '2026-12-15 08:00'));
+INSERT INTO notifikasi (id_penerima, id_pengaduan, pesan) VALUES ((SELECT id_pengguna FROM pengguna WHERE email = 'warga4@example.com'), (SELECT id_pengaduan FROM pengaduan WHERE nomor_tiket = 'SIP-2026-0020'), 'Pengaduan SIP-2026-0020: Menunggu Verifikasi.');
+
+
 COMMIT;
 
 -- ============================================================
@@ -692,11 +954,3 @@ COMMIT;
 -- SELECT email,
 --        kata_sandi_hash = crypt('User123!', kata_sandi_hash) AS password_valid
 -- FROM pengguna;
-
-
--- Token lupa kata sandi (dipakai Laravel)
-CREATE TABLE password_reset_tokens (
-    email VARCHAR(100) PRIMARY KEY,
-    token VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP
-);
