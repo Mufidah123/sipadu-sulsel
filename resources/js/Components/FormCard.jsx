@@ -4,7 +4,7 @@ import Card from './Card';
 import FormField from './FormField';
 import useKonfirmasi from './Konfirmasi';
 
-export default function FormCard({ title, url, method = 'post', fields, initial = {}, submit = 'Simpan', konfirmasi }) {
+export default function FormCard({ title, url, method = 'post', fields, initial = {}, submit = 'Simpan', konfirmasi, onSukses }) {
     const form = useForm(Object.fromEntries(fields.map((f) => [f.name, initial[f.name] ?? ''])));
 
     const [tanya, modal] = useKonfirmasi();
@@ -13,6 +13,7 @@ export default function FormCard({ title, url, method = 'post', fields, initial 
         form[method](url, {
             preserveScroll: true,
             onSuccess: () => {
+                onSukses?.();
                 if (method === 'patch') return;
                 form.reset();
                 elemen.reset(); // menghapus nama berkas yang masih tertinggal di kolom pilih file

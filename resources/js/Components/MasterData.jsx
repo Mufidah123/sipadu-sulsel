@@ -6,6 +6,7 @@ import Card from './Card';
 import DataTable from './DataTable';
 import FormField from './FormField';
 import useKonfirmasi from './Konfirmasi';
+import Modal from './Modal';
 
 /** Halaman tambah, ubah, dan hapus yang dipakai OPD, Akun, dan Kategori. */
 export default function MasterData({ title, url, fields, columns, rows, toggle, subtitle, nama }) {
@@ -15,7 +16,10 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
     const { errors } = usePage().props;
     const [tanya, modal] = useKonfirmasi();
 
+    const [buka, setBuka] = useState(false);
+
     const selesai = () => {
+        setBuka(false);
         setUbah(null);
         form.setData(kosong);
         form.clearErrors();
@@ -31,9 +35,9 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
 
     const edit = (row) => {
         setUbah(row.id);
+        setBuka(true);
         form.clearErrors();
         form.setData(Object.fromEntries(fields.map((f) => [f.name, row[f.name] ?? ''])));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const hapus = (row) => tanya({
@@ -80,21 +84,21 @@ export default function MasterData({ title, url, fields, columns, rows, toggle, 
 
     return (
         <AppLayout title={title} subtitle={subtitle}>
-            <div className="grid items-start gap-4 xl:grid-cols-3">
-                <Card title={`Daftar ${nama}`} className="xl:col-span-2">
-                    {errors.hapus && <p className="mb-3 text-sm text-danger">{errors.hapus}</p>}
-                    <DataTable columns={[...columns, ...(toggle ? [status] : []), aksi]} rows={rows} />
-                </Card>
-                <Card title={`${ubah ? 'Ubah' : 'Tambah'} ${nama}`}>
+            <Card title={`Daftar ${nama}`} action={<Button type="button" onClick={() => setBuka(true)}>+ Tambah {nama}</Button>}>
+                {errors.hapus && <p className="mb-3 text-sm text-danger">{errors.hapus}</p>}
+                <DataTable columns={[...columns, ...(toggle ? [status] : []), aksi]} rows={rows} />
+            </Card>
+            {buka && (
+                <Modal judul={`${ubah ? 'Ubah' : 'Tambah'} ${nama}`} tutup={selesai}>
                     <form onSubmit={simpan} className="space-y-3">
                         {fields.map((f) => <FormField key={f.name} {...f} form={form} />)}
-                        <div className="flex gap-2">
-                            <Button disabled={form.processing}>Simpan</Button>
+                        <div className="flex justify-end gap-2">
                             <Button type="button" variant="outline" onClick={selesai}>Batal</Button>
+                            <Button disabled={form.processing}>Simpan</Button>
                         </div>
                     </form>
-                </Card>
-            </div>
+                </Modal>
+            )}
             {modal}
         </AppLayout>
     );

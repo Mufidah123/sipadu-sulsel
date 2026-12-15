@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,13 +20,23 @@ class RegistrationTest extends TestCase
     public function test_new_users_can_register(): void
     {
         $response = $this->post('/register', [
-            'name' => 'Test User',
+            'nama' => 'Test User',
+            'nik' => '3276010101010001',
+            'telepon' => '081234567890',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $this->assertAuthenticated();
+
+        $this->assertDatabaseHas('pengguna', [
+            'nama' => 'Test User',
+            'nik' => '3276010101010001',
+            'email' => 'test@example.com',
+            'peran' => 'Masyarakat',
+        ]);
+
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 }

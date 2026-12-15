@@ -4,12 +4,12 @@ import Button from './Button';
 import Card from './Card';
 import FormField from './FormField';
 
-export default function Rating({ value, onChange }) {
+export default function Rating({ value, onChange, small = false }) {
     return (
         <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" disabled={!onChange} onClick={() => onChange(n)} aria-label={`${n} bintang`} className={`rounded transition duration-150 ${onChange ? 'cursor-pointer hover:scale-125 active:scale-90' : ''}`}>
-                    <Star size={28} className={n <= value ? 'fill-warning text-warning' : `text-slate-300 ${onChange ? 'hover:text-warning' : ''}`} />
+                    <Star size={small ? 16 : 28} className={n <= value ? 'fill-warning text-warning' : `text-slate-300 ${onChange ? 'hover:text-warning' : ''}`} />
                 </button>
             ))}
         </div>

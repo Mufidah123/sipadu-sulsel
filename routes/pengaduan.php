@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     Route::controller(PengaduanController::class)->prefix('pengaduan')->group(function () {
         Route::get('/', 'index');
+        Route::get('/diproses', 'index')->defaults('tampil', 'diproses');
+        Route::get('/riwayat', 'index')->defaults('tampil', 'riwayat');
         Route::get('/buat', 'create');
         Route::patch('/{id}/kategori', 'kategori')->whereNumber('id');
         Route::post('/', 'store');
@@ -32,6 +34,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistik', [DashboardController::class, 'statistik']);
     Route::get('/statistik/unduh', [DashboardController::class, 'unduh']);
     Route::get('/lacak', [DashboardController::class, 'lacak']);
+    Route::inertia('/bantuan', 'Bantuan');
+    Route::get('/penugasan', [\App\Http\Controllers\PenugasanController::class, 'index']);
+    Route::controller(\App\Http\Controllers\PetugasController::class)->prefix('petugas')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::put('/{user}', 'update');
+        Route::patch('/{user}', 'toggle');
+        Route::delete('/{user}', 'destroy');
+    });
+    Route::controller(\App\Http\Controllers\LaporanController::class)->group(function () {
+        Route::get('/laporan', 'index');
+        Route::get('/laporan/unduh', 'unduh');
+        Route::get('/monitoring', 'monitoring');
+        Route::get('/evaluasi', 'evaluasi');
+    });
     Route::get('/profil', [ProfilController::class, 'index']);
     Route::patch('/profil', [ProfilController::class, 'update']);
     Route::put('/profil/sandi', [ProfilController::class, 'sandi']);
