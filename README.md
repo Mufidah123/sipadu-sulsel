@@ -1,7 +1,7 @@
 # SIPADU Sulsel
 
-**Kelompok 4**
-**Judul Proyek:** Pengembangan Sistem Informasi Pengaduan dan Monitoring Tindak Lanjut Layanan Publik Berbasis Web
+**Kelompok 4**<br>
+**Judul Proyek:** Pengembangan Sistem Informasi Pengaduan dan Monitoring Tindak Lanjut Layanan Publik Berbasis Web<br>
 **Nama Aplikasi:** SIPADU Sulsel (Sistem Pengaduan Masyarakat Provinsi Sulawesi Selatan)
 
 ## 1. Deskripsi Proyek
@@ -126,32 +126,32 @@ Daftar berikut merangkum halaman utama yang tersedia pada source code.
 
 ### 6.1 Backend
 
-- **PHP ^8.2** — Bahasa pemrograman backend.
-- **Laravel ^12.0** — Framework utama untuk routing, controller, autentikasi, validasi, dan logika aplikasi.
-- **Inertia.js Laravel Adapter ^2.0** — Penghubung antara backend Laravel dan frontend React.
-- **Laravel Sanctum ^4.0** — Paket autentikasi API yang tercantum sebagai dependensi proyek.
-- **Tightenco Ziggy ^2.0** — Membantu penggunaan informasi route Laravel pada frontend.
-- **PostgreSQL** — Sistem manajemen basis data yang digunakan aplikasi.
+- **PHP ^8.2** : Bahasa pemrograman backend.
+- **Laravel ^12.0** : Framework utama untuk routing, controller, autentikasi, validasi, dan logika aplikasi.
+- **Inertia.js Laravel Adapter ^2.0** : Penghubung antara backend Laravel dan frontend React.
+- **Laravel Sanctum ^4.0** : Paket autentikasi API yang tercantum sebagai dependensi proyek.
+- **Tightenco Ziggy ^2.0** : Membantu penggunaan informasi route Laravel pada frontend.
+- **PostgreSQL** : Sistem manajemen basis data yang digunakan aplikasi.
 
 ### 6.2 Frontend
 
-- **React ^18.2.0** — Pembangunan antarmuka pengguna.
-- **Inertia.js React ^2.0.0** — Integrasi halaman React dengan Laravel melalui Inertia.
-- **Vite ^7.0.7** — Server pengembangan dan kompilasi aset frontend.
-- **Tailwind CSS ^3.4.19** — Styling antarmuka.
-- **Headless UI ^2.0.0** — Komponen antarmuka yang mendukung interaksi dan aksesibilitas.
-- **Axios ^1.11.0** — HTTP client.
-- **Leaflet ^1.9.4** — Pustaka peta interaktif.
-- **OpenStreetMap** — Sumber tile peta yang digunakan pada tampilan peta.
-- **Lucide React ^1.91.0** — Ikon antarmuka.
-- **bcryptjs ^3.0.3** — Pustaka JavaScript untuk kebutuhan hash kata sandi pada skrip bantu.
+- **React ^18.2.0** : Pembangunan antarmuka pengguna.
+- **Inertia.js React ^2.0.0** : Integrasi halaman React dengan Laravel melalui Inertia.
+- **Vite ^7.0.7** : Server pengembangan dan kompilasi aset frontend.
+- **Tailwind CSS ^3.4.19** : Styling antarmuka.
+- **Headless UI ^2.0.0** : Komponen antarmuka yang mendukung interaksi dan aksesibilitas.
+- **Axios ^1.11.0** : HTTP client.
+- **Leaflet ^1.9.4** : Pustaka peta interaktif.
+- **OpenStreetMap** : Sumber tile peta yang digunakan pada tampilan peta.
+- **Lucide React ^1.91.0** : Ikon antarmuka.
+- **bcryptjs ^3.0.3** : Pustaka JavaScript untuk kebutuhan hash kata sandi pada skrip bantu.
 
 ### 6.3 Perangkat Pengembangan
 
-- **Composer** — Pengelola dependensi PHP.
-- **NPM** — Pengelola dependensi JavaScript.
-- **pgAdmin atau psql** — Perangkat untuk mengelola PostgreSQL.
-- **Git** — Pengelolaan versi source code (jika menggunakan repositori Git).
+- **Composer** : Pengelola dependensi PHP.
+- **NPM** : Pengelola dependensi JavaScript.
+- **pgAdmin atau psql** : Perangkat untuk mengelola PostgreSQL.
+- **Git** : Pengelolaan versi source code (jika menggunakan repositori Git).
 
 > Versi dependensi mengacu pada rentang versi yang tercantum di `composer.json` dan `package.json`. Versi aktual yang dipasang mengikuti file lock masing-masing.
 
@@ -226,7 +226,21 @@ Leaflet dan dependensi frontend lainnya akan ikut terpasang melalui `npm install
 
 ### 9.3 Menyiapkan File Environment
 
-Pada arsip source code yang digunakan untuk dokumentasi ini, file `.env.example` tidak disertakan. Buat file bernama `.env` pada direktori utama proyek, kemudian isi konfigurasi dasar berikut dan sesuaikan dengan lingkungan masing-masing:
+File `.env.example` telah disediakan pada direktori utama proyek sebagai template konfigurasi lingkungan aplikasi. Salin file tersebut menjadi `.env`, kemudian sesuaikan konfigurasi dengan lingkungan masing-masing.
+
+Jalankan perintah berikut pada terminal di direktori utama proyek:
+
+```bash
+cp .env.example .env
+```
+
+Jika menggunakan Windows CMD, jalankan:
+
+```cmd
+copy .env.example .env
+```
+
+Selanjutnya, buka file `.env` dan sesuaikan konfigurasi database PostgreSQL serta pengaturan lainnya. Contoh konfigurasi dasar:
 
 ```env
 APP_NAME="SIPADU Sulsel"
@@ -247,7 +261,7 @@ MAIL_MAILER=log
 
 `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` harus disesuaikan dengan konfigurasi PostgreSQL lokal. Konfigurasi `MAIL_MAILER=log` dapat digunakan untuk lingkungan lokal apabila email belum dikonfigurasi. Jika menggunakan Mailtrap atau SMTP lain, sesuaikan konfigurasi mail dengan kredensial layanan tersebut.
 
-Buat application key Laravel:
+Setelah konfigurasi selesai, buat application key Laravel dengan menjalankan perintah:
 
 ```bash
 php artisan key:generate
@@ -381,6 +395,6 @@ Beberapa hal yang perlu diperhatikan selama pemeliharaan aplikasi:
 
 ## 14. Tim Pengembang
 
-**Kelompok 4**
-**Mata Kuliah : Rekayasa Perangkat Lunak**
+**Kelompok 4**<br>
+**Mata Kuliah : Rekayasa Perangkat Lunak**<br>
 Proyek: **SIPADU Sulsel — Sistem Informasi Pengaduan dan Monitoring Tindak Lanjut Layanan Publik Sulawesi Selatan**
